@@ -3,6 +3,7 @@ name: Tests
 on:
   push:
     branches:
+      - main
       - master
       - '*.x'
   pull_request:
@@ -47,3 +48,7 @@ jobs:
 
       - name: Execute tests
         run: php artisan test
+
+      - name: Check code style
+        if: matrix.php == '8.4'
+        run: vendor/bin/pint --test
