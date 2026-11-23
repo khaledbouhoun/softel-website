@@ -1,58 +1,218 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="public/images/softel_logo_black.svg" alt="SOFTEL" width="220">
 </p>
 
-## About Laravel
+<h1 align="center">SOFTEL Website & Customer Portal</h1>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<p align="center">
+  The public website of SOFTEL, an Algerian software company, and the self-service portal
+  where its prospects and customers manage demos, trials, licences, support tickets and billing.
+</p>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+<p align="center">
+  <img alt="PHP" src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white">
+  <img alt="Laravel" src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white">
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white">
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white">
+  <img alt="Locales" src="https://img.shields.io/badge/i18n-EN%20%7C%20FR%20%7C%20AR%20(RTL)-0A7EA4">
+</p>
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Overview
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+SOFTEL sells business-management software (the **GESTCOM** family: commercial management, import,
+production, payroll) to Algerian companies. This repository contains the customer-facing web layer:
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Public website**: company, services and product catalogue in English, French and Arabic (right to left).
+- **Customer portal** (`/{locale}/dash`): a signed-in area where visitors become prospects and prospects become customers.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+The site is intentionally **thin**. Customers, requests, licences, tickets and invoices all live in the
+**SOFTEL CRM**, a separate application. The website talks to it server-to-server over HTTP and never stores customer
+data in its own database.
 
-## Agentic Development
+## Key features
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+| Area | What it does |
+|---|---|
+| Multilingual site | `en`, `fr`, `ar` URL prefixes, full RTL layout for Arabic, light/dark theme |
+| Product catalogue | Streamed from the CRM public API and cached (default 1 h), with bundled fallback images |
+| Portal authentication | E-mail/password sign-up and sign-in, Google OAuth (Socialite), e-mail verification code, password reset |
+| Requests & bookings | Ask for a demo, quotation or trial on one or more products; pick a slot from CRM availability |
+| Appointments & trials | Accept or decline proposed appointments; follow trial status |
+| Support tickets | Create interventions, exchange messages, change status, upload/preview/download attachments |
+| Releases | Release notes and installer downloads (streamed through the site, gated by maintenance status) |
+| Billing | Licences and invoices, renewal requests |
+| Prospect gating | Customer-only areas show a teaser to prospects instead of an empty page |
+| Profile | Account details, including an Algerian *wilaya* selector |
 
-```bash
-composer require laravel/boost --dev
+## Screenshots
 
-php artisan boost:install
+There are no screenshots in the repository yet. The recommended set is listed in
+[CONTRIBUTING.md](CONTRIBUTING.md#screenshots).
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Language | PHP 8.3+ (CI runs 8.4 and 8.5) |
+| Framework | Laravel 13, Blade templates |
+| Auth | Session-held CRM bearer token, Laravel Socialite (Google) |
+| Front end | Tailwind CSS 4, Vite 8, vanilla JavaScript |
+| Database | SQLite by default (MySQL supported): sessions plus static site content only |
+| Tests | PHPUnit 12, with the CRM faked via `Http::fake()` |
+| Code style | Laravel Pint |
+
+## Architecture at a glance
+
+```mermaid
+flowchart LR
+    B[Browser] -->|HTML pages| W[SOFTEL Website<br/>Laravel]
+    W -->|"/api/public/v1 (no key, cached)"| C[(SOFTEL CRM)]
+    W -->|"/api/portal/v1<br/>X-Portal-Key + Bearer token"| C
+    W --> DB[(Local DB<br/>sessions, services)]
+    W -->|OAuth| G[Google]
+    W -->|SMTP| M[Mail server]
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+The full picture (layers, request flow, authentication and error handling) is in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Project structure
+
+```text
+app/
+├── Exceptions/CrmApiException.php    # Typed CRM error (status, code, field errors)
+├── Http/
+│   ├── Controllers/                  # Public site: Home, Service, Product, Contact
+│   │   └── Portal/                   # Auth, Password, Account, Booking, Intervention, Billing
+│   ├── Middleware/                   # SetLocale, PortalAuthenticate, PortalCustomerOnly
+│   └── Requests/Portal/              # Form request validation for every portal form
+├── Mail/                             # Verification and password-reset e-mails
+├── Models/                           # Service, Testimonial, Lead (Eloquent); Product (CRM value object)
+├── Services/
+│   ├── CrmPortalClient.php           # Authenticated portal API client
+│   ├── CrmPublicClient.php           # Public catalogue client with caching
+│   └── PortalSession.php             # Token and profile kept in the session
+└── Support/                          # Formatting and status helpers for views
+bootstrap/app.php                     # Middleware aliases, CRM and portal error rendering
+config/portal.php, config/services.php# Portal prefix, CRM and Google settings
+database/                             # Migrations and seeders (services, testimonials, sessions)
+resources/
+├── lang/{en,fr,ar}/site.php          # All UI strings
+└── views/                            # layouts, home, products, services, portal, emails, components
+routes/web.php                        # Every route, under /{locale}
+tests/Feature/                        # Site, portal, billing, onboarding and live-CRM tests
+```
+
+## Getting started
+
+### Prerequisites
+
+- PHP 8.3+ with the `pdo_sqlite` (or `pdo_mysql`), `mbstring`, `curl`, `dom` and `fileinfo` extensions
+- Composer 2
+- Node.js 20+ and npm
+- A reachable SOFTEL CRM instance and portal API key (only needed for the portal and the live catalogue)
+
+### Installation
+
+```bash
+git clone https://github.com/khaledbouhoun/softel-website.git
+cd softel-website
+
+composer install
+cp .env.example .env
+php artisan key:generate
+
+touch database/database.sqlite      # skip if you use MySQL
+php artisan migrate --seed          # sessions, services, testimonials
+
+npm install
+npm run build
+```
+
+`composer setup` runs the same steps except creating the SQLite file and seeding.
+
+### Environment configuration
+
+The variables specific to this project (all others are standard Laravel):
+
+| Variable | Required | Description |
+|---|---|---|
+| `CRM_API_URL` | For the portal | Portal API base, e.g. `https://crm.example.com/api/portal/v1` |
+| `CRM_API_KEY` | For the portal | Service key sent as `X-Portal-Key`. Server-side only |
+| `CRM_API_TIMEOUT` | No | HTTP timeout in seconds (default `10`) |
+| `CRM_PUBLIC_API_URL` | No | Public catalogue base. Derived from `CRM_API_URL` (`/api/public/v1`) when empty |
+| `CRM_PUBLIC_CACHE_TTL` | No | Catalogue cache lifetime in seconds (default `3600`) |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | For Google sign-in | OAuth credentials |
+| `GOOGLE_REDIRECT_URI` | No | Built per locale at runtime. Whitelist `{APP_URL}/{en,fr,ar}/dash/auth/google/callback` |
+| `DASH_PREFIX` | No | URL segment of the portal (default `dash`) |
+| `MAIL_*` | For the portal | Verification and password-reset e-mails are sent by this site |
+
+> [!NOTE]
+> Without a CRM configured, the public pages still render. The product catalogue is simply empty,
+> and the portal shows an "unavailable" page.
+
+The site has no `cache` or `jobs` tables, so keep `CACHE_STORE=file` (or `redis`) and `QUEUE_CONNECTION=sync`,
+as set in `.env.example`.
+
+### Running locally
+
+```bash
+composer dev        # PHP server, Vite dev server and log tail together
+```
+
+Or run them separately: `php artisan serve` and `npm run dev`. Then open <http://localhost:8000> (it redirects to `/en`).
+
+## Testing
+
+```bash
+composer test               # or: php artisan test
+vendor/bin/pint --test      # code style
+```
+
+The suite has 150 tests. It uses in-memory SQLite and fakes every CRM call, so no CRM is needed.
+`LiveCrmIntegrationTest` runs against a real CRM only when `CRM_API_URL` / `CRM_API_KEY` are set and the server is
+reachable; otherwise it skips itself.
+
+GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) runs the suite on PHP 8.4 and 8.5 for
+pushes to `main`, for pull requests, and nightly.
+
+## Deployment
+
+1. Point the web server's document root to `public/`.
+2. Use production settings: `APP_ENV=production`, `APP_DEBUG=false`, HTTPS `APP_URL`, and a real `MAIL_MAILER`.
+3. Deploy:
+
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   npm ci && npm run build
+   php artisan migrate --force
+   php artisan config:cache && php artisan route:cache && php artisan view:cache
+   ```
+
+4. Make `storage/` and `bootstrap/cache/` writable by the web server user.
+5. Register the production Google OAuth callback URLs for every locale.
+
+After changing products in the CRM, clear the catalogue cache with `php artisan cache:clear`, or wait for the TTL.
+
+## Security
+
+- The CRM key and customer tokens never reach the browser. The token lives in the server-side session,
+  which is regenerated on sign-in.
+- Authentication endpoints are rate limited (5/min per IP + e-mail, 20/min per IP), and renewal requests to 6/min.
+- Portal responses are sent with `Cache-Control: no-store, private`.
+- Attachments are validated (5 MB maximum; jpg, png, pdf, txt, zip), and the CRM enforces authorisation again on its side.
+
+See [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ## Contributing
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+No license has been chosen for this project yet. Until one is added, all rights are reserved by the author.
+
+## Author
+
+Developed by **Khaled Bouhoun** ([@khaledbouhoun](https://github.com/khaledbouhoun)) for SOFTEL.
