@@ -15,12 +15,12 @@ from a fresh clone to a merged pull request.
 2. Install dependencies and prepare the app, following [Getting started](README.md#getting-started):
 
    ```bash
-   composer install && npm install
+   composer install
    cp .env.example .env && php artisan key:generate
    touch database/database.sqlite && php artisan migrate --seed
    ```
 
-3. Start the dev servers with `composer dev`.
+3. Start the server with `php artisan serve`. Styles come from the Tailwind CDN, so no asset build is needed.
 
 You only need a CRM instance to click through the portal by hand. The test suite fakes every CRM call.
 

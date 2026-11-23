@@ -12,8 +12,8 @@
 <p align="center">
   <img alt="PHP" src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white">
   <img alt="Laravel" src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white">
-  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white">
-  <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white">
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-CDN-06B6D4?logo=tailwindcss&logoColor=white">
+  <img alt="Alpine.js" src="https://img.shields.io/badge/Alpine.js-3-8BC0D0?logo=alpinedotjs&logoColor=white">
   <img alt="Locales" src="https://img.shields.io/badge/i18n-EN%20%7C%20FR%20%7C%20AR%20(RTL)-0A7EA4">
 </p>
 
@@ -58,7 +58,7 @@ There are no screenshots in the repository yet. The recommended set is listed in
 | Language | PHP 8.3+ (CI runs 8.4 and 8.5) |
 | Framework | Laravel 13, Blade templates |
 | Auth | Session-held CRM bearer token, Laravel Socialite (Google) |
-| Front end | Tailwind CSS 4, Vite 8, vanilla JavaScript |
+| Front end | Tailwind CSS (Play CDN), Alpine.js 3 (portal), and inline vanilla JavaScript. There is no build step (see the note below). |
 | Database | SQLite by default (MySQL supported): sessions plus static site content only |
 | Tests | PHPUnit 12, with the CRM faked via `Http::fake()` |
 | Code style | Laravel Pint |
@@ -110,7 +110,6 @@ tests/Feature/                        # Site, portal, billing, onboarding and li
 
 - PHP 8.3+ with the `pdo_sqlite` (or `pdo_mysql`), `mbstring`, `curl`, `dom` and `fileinfo` extensions
 - Composer 2
-- Node.js 20+ and npm
 - A reachable SOFTEL CRM instance and portal API key (only needed for the portal and the live catalogue)
 
 ### Installation
@@ -125,12 +124,12 @@ php artisan key:generate
 
 touch database/database.sqlite      # skip if you use MySQL
 php artisan migrate --seed          # sessions, services, testimonials
-
-npm install
-npm run build
 ```
 
-`composer setup` runs the same steps except creating the SQLite file and seeding.
+> [!IMPORTANT]
+> The views load Tailwind and Alpine.js from CDNs, so no front-end build is needed. `package.json` and
+> `vite.config.js` come from the Laravel skeleton and point to `resources/css/app.css` / `resources/js/app.js`,
+> which do not exist. As a result, `npm run build` and `composer setup` (which calls it) currently fail.
 
 ### Environment configuration
 
@@ -158,10 +157,10 @@ as set in `.env.example`.
 ### Running locally
 
 ```bash
-composer dev        # PHP server, Vite dev server and log tail together
+php artisan serve
 ```
 
-Or run them separately: `php artisan serve` and `npm run dev`. Then open <http://localhost:8000> (it redirects to `/en`).
+Then open <http://localhost:8000> (it redirects to `/en`).
 
 ## Testing
 
@@ -185,7 +184,6 @@ pushes to `main`, for pull requests, and nightly.
 
    ```bash
    composer install --no-dev --optimize-autoloader
-   npm ci && npm run build
    php artisan migrate --force
    php artisan config:cache && php artisan route:cache && php artisan view:cache
    ```
