@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "softel/softel-website",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "SOFTEL public website and customer portal, backed by the SOFTEL CRM API.",
+    "keywords": ["laravel", "crm", "customer-portal", "multilingual"],
     "license": "MIT",
     "require": {
         "php": "^8.3",
