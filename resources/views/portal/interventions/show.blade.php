@@ -26,6 +26,11 @@
         </div>
       @endif
 
+      {{-- Private patches built for this customer by Softel support. --}}
+      @foreach (collect($item['attachments'] ?? [])->where('is_hotfix', true) as $a)
+        @include('portal.partials.hotfix-card', ['a' => $a, 'interventionId' => $item['id']])
+      @endforeach
+
       @if (! empty($item['resolution']))
         <x-alert type="success"><strong>{{ __('site.portal_resolution') }}:</strong> {{ $item['resolution'] }}</x-alert>
       @endif
@@ -65,7 +70,7 @@
                     </span>
                     <time>{{ $when }}</time>
                   </div>
-                  <p class="mt-1 whitespace-pre-line" dir="auto">{{ $m['body'] }}</p>
+                  @if (filled($m['body'] ?? null))<p class="mt-1 whitespace-pre-line" dir="auto">{{ $m['body'] }}</p>@endif
                   @if (! empty($m['attachments']))
                     <div class="mt-3 space-y-2 text-[#111111] dark:text-[#F8FAFC]">
                       @foreach ($m['attachments'] as $a)
@@ -84,9 +89,10 @@
         @if ($locked)
           <x-alert type="info" class="mt-4" id="closed-notice">{{ $closedNotice }}</x-alert>
         @else
-          <form method="POST" action="{{ route('portal.interventions.message', ['locale' => $currentLocale, 'id' => $item['id']]) }}" class="mt-4 space-y-3" novalidate>
+          <form method="POST" action="{{ route('portal.interventions.message', ['locale' => $currentLocale, 'id' => $item['id']]) }}" enctype="multipart/form-data" class="mt-4 space-y-3" novalidate>
             @csrf
-            <x-form-field as="textarea" name="body" :label="__('site.portal_reply')" required />
+            <x-form-field as="textarea" name="body" :label="__('site.portal_reply')" />
+            <x-form-field name="file" type="file" :label="__('site.portal_attach_optional')" :hint="__('site.portal_file_hint')" accept=".jpg,.jpeg,.png,.pdf,.txt,.zip" />
             <x-button>{{ __('site.portal_send_reply') }}</x-button>
           </form>
         @endif

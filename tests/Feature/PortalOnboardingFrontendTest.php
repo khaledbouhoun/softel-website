@@ -85,7 +85,7 @@ class PortalOnboardingFrontendTest extends TestCase
     /** @return array<string, mixed> */
     private function signedIn(array $account = []): array
     {
-        return ['portal.token' => 'customer-token', 'portal.account' => $account + ['id' => 1, 'name' => 'Karim B', 'email' => 'karim@atlas.test', 'phone' => '0555123456', 'is_customer' => false, 'email_verified' => true]];
+        return ['portal.token' => 'customer-token', 'portal.account' => $account + ['id' => 1, 'name' => 'Karim B', 'email' => 'karim@atlas.test', 'phone' => '0555123456', 'is_customer' => true, 'email_verified' => true]];
     }
 
     private function submission(array $extra = []): array
@@ -103,11 +103,11 @@ class PortalOnboardingFrontendTest extends TestCase
         $account = ['id' => 1, 'name' => 'Amine', 'email' => 'a@example.dz', 'email_verified' => true];
 
         $this->fakeCrm(['auth/login' => $this->ok(['account' => $account, 'token' => 't', 'onboarding' => ['required' => true, 'redirect_to' => 'new_request']])]);
-        $this->post('/en/portal/sign-in', ['email' => 'a@example.dz', 'password' => 'password1'])->assertRedirect(route('portal.request.create', 'en'));
+        $this->post('/en/dash/sign-in', ['email' => 'a@example.dz', 'password' => 'password1'])->assertRedirect(route('portal.request.create', 'en'));
         $this->assertSame('new_request', session('portal.onboarding.redirect_to'));
 
         $this->fakeCrm(['auth/login' => $this->ok(['account' => $account, 'token' => 't', 'onboarding' => ['required' => false, 'redirect_to' => 'overview']])]);
-        $this->post('/en/portal/sign-in', ['email' => 'a@example.dz', 'password' => 'password1'])->assertRedirect(route('portal.dashboard', 'en'));
+        $this->post('/en/dash/sign-in', ['email' => 'a@example.dz', 'password' => 'password1'])->assertRedirect(route('portal.dashboard', 'en'));
         $this->assertSame('overview', session('portal.onboarding.redirect_to'));
     }
 
@@ -115,7 +115,7 @@ class PortalOnboardingFrontendTest extends TestCase
     {
         $this->fakeCrm(['auth/login' => $this->ok(['account' => ['id' => 1, 'name' => 'A', 'email' => 'a@example.dz'], 'token' => 't', 'onboarding' => ['redirect_to' => 'new_request']])]);
 
-        $this->post('/fr/portal/sign-in', ['email' => 'a@example.dz', 'password' => 'password1', 'product' => 'gestcom', 'type' => 'trial'])
+        $this->post('/fr/dash/sign-in', ['email' => 'a@example.dz', 'password' => 'password1', 'product' => 'gestcom', 'type' => 'trial'])
             ->assertRedirect(route('portal.request.create', ['locale' => 'fr', 'product' => 'gestcom', 'type' => 'trial']));
     }
 
@@ -128,7 +128,7 @@ class PortalOnboardingFrontendTest extends TestCase
         $provider->shouldReceive('user')->andReturn($user);
         Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
 
-        $this->get('/en/portal/auth/google/callback')->assertRedirect(route('portal.request.create', 'en'));
+        $this->get('/en/dash/auth/google/callback')->assertRedirect(route('portal.request.create', 'en'));
 
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/auth/google') && $r['avatar_url'] === 'https://lh3.googleusercontent.com/a/sara.png' && $r['google_id'] === 'g-1');
         $this->assertSame('https://lh3.googleusercontent.com/a/sara.png', session('portal.account.avatar_url'));
@@ -143,7 +143,7 @@ class PortalOnboardingFrontendTest extends TestCase
         $provider->shouldReceive('user')->andReturn($user);
         Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
 
-        $this->get('/en/portal/auth/google/callback')->assertRedirect();
+        $this->get('/en/dash/auth/google/callback')->assertRedirect();
 
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/auth/google') && $r['avatar_url'] === null);
     }
@@ -152,7 +152,7 @@ class PortalOnboardingFrontendTest extends TestCase
     {
         $this->fakeCrm(['requests' => $this->ok(['id' => 12, 'type' => 'quotation', 'status' => 'pending', 'product' => ['id' => 8, 'name' => 'GestPaie']], 201)]);
 
-        $this->withSession($this->signedIn() + ['portal.onboarding' => ['redirect_to' => 'new_request']])->post('/en/portal/request', $this->submission())
+        $this->withSession($this->signedIn() + ['portal.onboarding' => ['redirect_to' => 'new_request']])->post('/en/dash/request', $this->submission())
             ->assertRedirect(route('portal.requests.show', ['locale' => 'en', 'id' => 12]));
         $this->assertNull(session('portal.onboarding'));
     }
@@ -163,7 +163,7 @@ class PortalOnboardingFrontendTest extends TestCase
     {
         $this->fakeCrm();
 
-        $page = $this->withSession($this->signedIn() + ['portal.onboarding' => ['redirect_to' => 'new_request']])->get('/en/portal/request');
+        $page = $this->withSession($this->signedIn() + ['portal.onboarding' => ['redirect_to' => 'new_request']])->get('/en/dash/request');
 
         $page->assertOk()->assertSee('value="Atlas Trading"', false)->assertSee('value="Karim B."', false)->assertSee('value="Bab Ezzouar"', false)
             ->assertSee('value="16 - Alger"', false)->assertSee('Saved Contact Details')->assertSee('Welcome!');
@@ -174,7 +174,7 @@ class PortalOnboardingFrontendTest extends TestCase
     {
         $this->fakeCrm();
 
-        $page = $this->withSession($this->signedIn())->get('/en/portal/request?type=trial');
+        $page = $this->withSession($this->signedIn())->get('/en/dash/request?type=trial');
 
         $page->assertOk()->assertSee('Presentation')->assertSee('Demo version');
         $this->assertMatchesRegularExpression('/name="type" value="trial"[^>]*\schecked/', $page->getContent());
@@ -186,7 +186,7 @@ class PortalOnboardingFrontendTest extends TestCase
         $this->fakeCrm(['me' => $this->ok(['request_defaults' => []])]);
 
         // Fresh account without saved details sees the wilaya field and datalist
-        $page = $this->withSession($this->signedIn())->get('/en/portal/request');
+        $page = $this->withSession($this->signedIn())->get('/en/dash/request');
 
         $page->assertSee('list="wilayas-list-wilaya"', false)->assertSee('<option value="16 - Alger">16 - Alger / الجزائر</option>', false)->assertSee('<option value="31 - Oran">31 - Oran / وهران</option>', false);
     }
@@ -195,8 +195,8 @@ class PortalOnboardingFrontendTest extends TestCase
     {
         $this->fakeCrm();
 
-        $this->withSession($this->signedIn())->get('/en/portal/request')->assertOk();
-        $this->withSession($this->signedIn())->get('/en/portal/request')->assertOk();
+        $this->withSession($this->signedIn())->get('/en/dash/request')->assertOk();
+        $this->withSession($this->signedIn())->get('/en/dash/request')->assertOk();
 
         $calls = Http::recorded(fn (Request $r) => str_ends_with($r->url(), '/catalog/wilayas'));
         $this->assertCount(1, $calls);
@@ -206,7 +206,7 @@ class PortalOnboardingFrontendTest extends TestCase
     {
         $this->fakeCrm();
 
-        $page = $this->withSession($this->signedIn())->get('/en/portal/request');
+        $page = $this->withSession($this->signedIn())->get('/en/dash/request');
 
         $page->assertSee('GestCom editions')->assertSee('choose one version')->assertSee('GestCom Standard')->assertSee('GestCom Pro')->assertSee('GestPaie');
         // Each product names the ids it excludes: ticking GestCom Pro (9) clears GestCom Standard (7).
@@ -222,14 +222,14 @@ class PortalOnboardingFrontendTest extends TestCase
             'catalog/products' => $this->ok([['id' => 7, 'name' => 'GESTCOM', 'description' => 'ERP']]),
         ]);
 
-        $this->withSession($this->signedIn())->get('/en/portal/request')->assertOk()->assertSee('GESTCOM')->assertSee('name="product_ids[]"', false);
+        $this->withSession($this->signedIn())->get('/en/dash/request')->assertOk()->assertSee('GESTCOM')->assertSee('name="product_ids[]"', false);
     }
 
     public function test_several_products_are_sent_as_one_checklist_and_create_a_request_each(): void
     {
         $this->fakeCrm(['requests' => $this->ok([['id' => 20], ['id' => 21]], 201)]);
 
-        $this->withSession($this->signedIn())->post('/en/portal/request', $this->submission(['product_ids' => [7, 8]]))
+        $this->withSession($this->signedIn())->post('/en/dash/request', $this->submission(['product_ids' => [7, 8]]))
             ->assertRedirect(route('portal.requests.index', 'en'))->assertSessionHas('success');
 
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/requests') && $r['product_ids'] === [7, 8] && ! isset($r['product_id']));
@@ -239,7 +239,7 @@ class PortalOnboardingFrontendTest extends TestCase
     {
         $this->fakeCrm(['requests' => $this->ok(['id' => 12, 'type' => 'quotation', 'status' => 'pending', 'product' => ['id' => 8, 'name' => 'GestPaie']], 201)]);
 
-        $this->withSession($this->signedIn())->post('/en/portal/request', $this->submission())->assertRedirect(route('portal.requests.show', ['locale' => 'en', 'id' => 12]));
+        $this->withSession($this->signedIn())->post('/en/dash/request', $this->submission())->assertRedirect(route('portal.requests.show', ['locale' => 'en', 'id' => 12]));
 
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/requests') && $r['product_id'] === 8 && ! isset($r['product_ids']));
     }
@@ -249,17 +249,17 @@ class PortalOnboardingFrontendTest extends TestCase
         $this->fakeCrm(['requests' => $this->ok([['id' => 12, 'type' => 'demo'], ['id' => 13, 'type' => 'demo']], 201)]);
         $slot = now('Africa/Algiers')->addDay()->setTime(9, 0)->toIso8601String();
 
-        $this->withSession($this->signedIn())->post('/en/portal/request', $this->submission(['type' => 'demo', 'slot_start' => $slot, 'product_ids' => [7, 8]]))
+        $this->withSession($this->signedIn())->post('/en/dash/request', $this->submission(['type' => 'demo', 'slot_start' => $slot, 'product_ids' => [7, 8]]))
             ->assertSessionHasNoErrors();
-        $this->withSession($this->signedIn())->post('/en/portal/request', $this->submission(['product_ids' => []]))->assertSessionHasErrors('product_ids');
-        $this->withSession($this->signedIn())->post('/en/portal/request', array_diff_key($this->submission(), ['product_ids' => 1]))->assertSessionHasErrors('product_ids');
+        $this->withSession($this->signedIn())->post('/en/dash/request', $this->submission(['product_ids' => []]))->assertSessionHasErrors('product_ids');
+        $this->withSession($this->signedIn())->post('/en/dash/request', array_diff_key($this->submission(), ['product_ids' => 1]))->assertSessionHasErrors('product_ids');
     }
 
     public function test_the_crm_pack_rule_error_is_shown_on_the_product_list(): void
     {
         $this->fakeCrm(['requests' => $this->crmError(422, 'VALIDATION_FAILED', ['product_ids' => ['Choose only one product from the pack GestCom editions.']])]);
 
-        $this->withSession($this->signedIn())->post('/en/portal/request', $this->submission(['product_ids' => [7, 9]]))
+        $this->withSession($this->signedIn())->post('/en/dash/request', $this->submission(['product_ids' => [7, 9]]))
             ->assertSessionHasErrors(['product_ids' => 'Choose only one product from the pack GestCom editions.']);
     }
 
@@ -285,7 +285,7 @@ class PortalOnboardingFrontendTest extends TestCase
     {
         $this->fakeCrm(['profile' => $this->ok($this->profilePayload())]);
 
-        $page = $this->withSession($this->signedIn())->get('/en/portal/profile');
+        $page = $this->withSession($this->signedIn())->get('/en/dash/profile');
 
         $page->assertOk()->assertSee('src="https://lh3.googleusercontent.com/a/karim.png"', false)->assertSee('referrerpolicy="no-referrer"', false)
             ->assertSee('karim@atlas.test')->assertSee('value="Atlas Trading"', false)->assertSee('value="16 - Alger"', false)
@@ -296,17 +296,17 @@ class PortalOnboardingFrontendTest extends TestCase
     public function test_profile_falls_back_to_initials_without_a_safe_picture(): void
     {
         $this->fakeCrm(['profile' => $this->ok($this->profilePayload(['avatar_url' => null, 'name' => 'Karim Benali']))]);
-        $this->withSession($this->signedIn())->get('/en/portal/profile')->assertOk()->assertSee('KB')->assertDontSee('googleusercontent');
+        $this->withSession($this->signedIn())->get('/en/dash/profile')->assertOk()->assertSee('KB')->assertDontSee('googleusercontent');
 
         $this->fakeCrm(['profile' => $this->ok($this->profilePayload(['avatar_url' => 'javascript:alert(1)']))]);
-        $this->withSession($this->signedIn())->get('/en/portal/profile')->assertOk()->assertDontSee('javascript:alert', false);
+        $this->withSession($this->signedIn())->get('/en/dash/profile')->assertOk()->assertDontSee('javascript:alert', false);
     }
 
     public function test_profile_is_saved_to_the_crm_and_the_language_switches_the_site(): void
     {
         $this->fakeCrm(['me' => $this->ok($this->profilePayload(['locale' => 'ar'])['account'])]);
 
-        $this->withSession($this->signedIn())->patch('/en/portal/profile', [
+        $this->withSession($this->signedIn())->patch('/en/dash/profile', [
             'name' => 'Karim B', 'phone' => '0555123456', 'locale' => 'ar', 'company' => 'Atlas', 'wilaya' => '31 - Oran', 'city' => 'Es Senia',
         ])->assertRedirect(route('portal.profile', 'ar'))->assertSessionHas('success');
 
@@ -316,11 +316,11 @@ class PortalOnboardingFrontendTest extends TestCase
     public function test_profile_validation_and_crm_errors_are_mapped_to_fields(): void
     {
         $this->fakeCrm();
-        $this->withSession($this->signedIn())->patch('/en/portal/profile', ['name' => '', 'phone' => 'abc', 'locale' => 'de'])->assertSessionHasErrors(['name', 'phone', 'locale']);
+        $this->withSession($this->signedIn())->patch('/en/dash/profile', ['name' => '', 'phone' => 'abc', 'locale' => 'de'])->assertSessionHasErrors(['name', 'phone', 'locale']);
         Http::assertNotSent(fn (Request $r) => $r->method() === 'PATCH');
 
         $this->fakeCrm(['me' => $this->crmError(422, 'VALIDATION_FAILED', ['wilaya' => ['Please choose one of the 58 wilayas of Algeria.']])]);
-        $this->withSession($this->signedIn())->patch('/en/portal/profile', ['name' => 'Karim', 'locale' => 'fr', 'wilaya' => 'Atlantis'])
+        $this->withSession($this->signedIn())->patch('/en/dash/profile', ['name' => 'Karim', 'locale' => 'fr', 'wilaya' => 'Atlantis'])
             ->assertSessionHasErrors(['wilaya' => 'Please choose one of the 58 wilayas of Algeria.']);
     }
 
@@ -335,10 +335,10 @@ class PortalOnboardingFrontendTest extends TestCase
             ['id' => 1, 'product' => ['id' => 8, 'name' => 'GestPaie'], 'version_number' => '1.0.0', 'changelog' => 'First', 'release_date' => '2026-09-01', 'download_url' => 'javascript:alert(1)', 'installer' => null],
         ])]);
 
-        $page = $this->withSession($this->signedIn())->get('/en/portal/downloads');
+        $page = $this->withSession($this->signedIn())->get('/en/dash/releases');
 
-        $page->assertOk()->assertSee('GestCom')->assertSee('Version 2.1.0')->assertSee('New reports')->assertSee('GestCom-2.1.0.exe')->assertSee('50.0 MB')
-            ->assertSee('/en/portal/downloads/3', false)->assertSee('https://files.example.com/gestcom-2.0.0.zip', false)->assertDontSee('javascript:alert', false)
+        $page->assertOk()->assertSee('GestCom')->assertSee('v2.1.0')->assertSee('New reports')->assertSee('GestCom-2.1.0.exe')->assertSee('50.0 MB')
+            ->assertSee('/en/dash/releases/3/download', false)->assertSee('https://files.example.com/gestcom-2.0.0.zip', false)->assertDontSee('javascript:alert', false)
             ->assertSee('The download is not available yet.');
     }
 
@@ -346,14 +346,14 @@ class PortalOnboardingFrontendTest extends TestCase
     {
         $this->fakeCrm(['releases' => $this->ok([])]);
 
-        $this->withSession($this->signedIn())->get('/en/portal/downloads')->assertOk()->assertSee('No downloads yet');
+        $this->withSession($this->signedIn())->get('/en/dash/releases')->assertOk()->assertSee('No downloads yet');
     }
 
     public function test_installers_are_streamed_through_the_site_with_the_crm_ownership_check(): void
     {
         $this->fakeCrm(['releases/3/download' => Http::response('INSTALLER-BYTES', 200, ['Content-Type' => 'application/octet-stream', 'Content-Disposition' => 'attachment; filename="GestCom-2.1.0.exe"', 'Content-Length' => '15'])]);
 
-        $response = $this->withSession($this->signedIn())->get('/en/portal/downloads/3');
+        $response = $this->withSession($this->signedIn())->get('/en/dash/releases/3/download');
 
         $response->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->assertSame('INSTALLER-BYTES', $response->streamedContent());
@@ -361,7 +361,7 @@ class PortalOnboardingFrontendTest extends TestCase
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/releases/3/download') && $r->hasHeader('Authorization', 'Bearer customer-token'));
 
         $this->fakeCrm(['releases/4/download' => $this->crmError(404, 'NOT_FOUND')]);
-        $this->withSession($this->signedIn())->get('/en/portal/downloads/4')->assertNotFound();
+        $this->withSession($this->signedIn())->get('/en/dash/releases/4/download')->assertNotFound();
     }
 
     // ---- 2.1 / 2.2 / 2.4 chat
@@ -394,7 +394,7 @@ class PortalOnboardingFrontendTest extends TestCase
     {
         $this->fakeCrm(['interventions/5' => $this->ok($this->chat()), 'interventions/5/transitions' => $this->ok([])]);
 
-        $page = $this->withSession($this->signedIn())->get('/en/portal/support/5');
+        $page = $this->withSession($this->signedIn())->get('/en/dash/support/5');
 
         $page->assertOk()->assertSee('It crashes')->assertSee('Try this build')->assertSee('Status changed to In progress')
             ->assertSee('src="https://lh3.googleusercontent.com/a/karim.png"', false);
@@ -409,12 +409,12 @@ class PortalOnboardingFrontendTest extends TestCase
     {
         $this->fakeCrm(['interventions/5' => $this->ok($this->chat()), 'interventions/5/transitions' => $this->ok([])]);
 
-        $page = $this->withSession($this->signedIn())->get('/en/portal/support/5');
+        $page = $this->withSession($this->signedIn())->get('/en/dash/support/5');
 
         $preview = fn (int $id) => route('portal.interventions.preview', ['locale' => 'en', 'id' => 5, 'attachmentId' => $id]);
         $page->assertSee('data-preview="'.$preview(9).'"', false)->assertSee('data-kind="image"', false)
             ->assertSee('data-preview="'.$preview(11).'"', false)->assertSee('data-kind="pdf"', false)
-            ->assertSee('fix-build.exe')->assertSee('5.0 MB')->assertSee('/en/portal/support/5/attachments/10', false)->assertSee('id="preview-modal"', false);
+            ->assertSee('fix-build.exe')->assertSee('5.0 MB')->assertSee('/en/dash/support/5/attachments/10', false)->assertSee('id="preview-modal"', false);
         $this->assertStringNotContainsString('attachments/10/preview', $page->getContent());
     }
 
@@ -423,7 +423,7 @@ class PortalOnboardingFrontendTest extends TestCase
         $closed = $this->chat(['can_reply' => false, 'closed_notice' => 'This intervention is closed. New replies are disabled.', 'status' => ['label' => 'Closed', 'color' => '#000', 'awaits_customer' => false, 'is_closed' => true]]);
         $this->fakeCrm(['interventions/5' => $this->ok($closed), 'interventions/5/transitions' => $this->ok([['id' => 2, 'label' => 'Reopen request']])]);
 
-        $page = $this->withSession($this->signedIn())->get('/en/portal/support/5');
+        $page = $this->withSession($this->signedIn())->get('/en/dash/support/5');
 
         $page->assertOk()->assertSee('This intervention is closed. New replies are disabled.')
             ->assertDontSee('name="body"', false)->assertDontSee('name="file"', false)->assertDontSee('Reopen request')->assertDontSee('Send reply');
@@ -434,29 +434,29 @@ class PortalOnboardingFrontendTest extends TestCase
         $closed = $this->chat(['can_reply' => false, 'closed_notice' => 'This intervention is closed. New replies are disabled.']);
         $this->fakeCrm(['interventions/5' => $this->ok($closed), 'interventions/5/transitions' => $this->ok([])]);
 
-        $this->withSession($this->signedIn())->get('/fr/portal/support/5')->assertSee('Cette intervention est clôturée')->assertDontSee('name="body"', false);
+        $this->withSession($this->signedIn())->get('/fr/dash/support/5')->assertSee('Cette intervention est clôturée')->assertDontSee('name="body"', false);
     }
 
     public function test_an_open_intervention_keeps_the_reply_and_upload_forms(): void
     {
         $this->fakeCrm(['interventions/5' => $this->ok($this->chat()), 'interventions/5/transitions' => $this->ok([])]);
 
-        $this->withSession($this->signedIn())->get('/en/portal/support/5')->assertOk()->assertSee('name="body"', false)->assertSee('name="file"', false)->assertDontSee('This intervention is closed');
+        $this->withSession($this->signedIn())->get('/en/dash/support/5')->assertOk()->assertSee('name="body"', false)->assertSee('name="file"', false)->assertDontSee('This intervention is closed');
     }
 
     public function test_replying_to_a_ticket_closed_in_the_meantime_shows_the_notice(): void
     {
         $this->fakeCrm(['interventions/5/messages' => $this->crmError(422, 'INTERVENTION_CLOSED')]);
 
-        $this->withSession($this->signedIn())->from('/en/portal/support/5')->post('/en/portal/support/5/messages', ['body' => 'Hello'])
-            ->assertRedirect('/en/portal/support/5')->assertSessionHas('portal_error', 'This intervention is closed. New replies are disabled.');
+        $this->withSession($this->signedIn())->from('/en/dash/support/5')->post('/en/dash/support/5/messages', ['body' => 'Hello'])
+            ->assertRedirect('/en/dash/support/5')->assertSessionHas('portal_error', 'This intervention is closed. New replies are disabled.');
     }
 
     public function test_attachment_preview_is_proxied_inline_and_sandboxed(): void
     {
         $this->fakeCrm(['interventions/5/attachments/9/preview' => Http::response('PNGBYTES', 200, ['Content-Type' => 'image/png', 'Content-Disposition' => 'inline; filename="screen.png"'])]);
 
-        $response = $this->withSession($this->signedIn())->get('/en/portal/support/5/attachments/9/preview');
+        $response = $this->withSession($this->signedIn())->get('/en/dash/support/5/attachments/9/preview');
 
         $response->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->assertSame('PNGBYTES', $response->getContent());
@@ -474,5 +474,33 @@ class PortalOnboardingFrontendTest extends TestCase
         $this->assertCount(2, $client->wilayas());
         $this->assertCount(2, $client->wilayas());
         $this->assertCount(1, Http::recorded(fn (Request $r) => str_ends_with($r->url(), '/catalog/wilayas')));
+    }
+
+    // ---- feature lock & teaser for prospects
+
+    public function test_prospects_see_locks_in_the_sidebar_and_teasers_on_client_only_pages(): void
+    {
+        $prospect = $this->signedIn(['is_customer' => false]);
+        Http::fake();
+
+        $map = ['products' => 'Your licensed products', 'support' => 'direct technical interventions', 'releases' => 'Download installers', 'billing' => 'maintenance subscription'];
+        foreach ($map as $path => $text) {
+            $this->withSession($prospect)->get("/en/dash/{$path}")->assertOk()
+                ->assertSee('Exclusive to Licensed Softel Clients')->assertSee('Available to licensed clients')->assertSee($text)
+                ->assertSee('Request a Quote / Purchase')->assertSee('Book a Demo')
+                ->assertSee('/en/dash/request?type=quotation', false)->assertSee('/en/dash/request?type=demo', false);
+        }
+
+        // Nothing was fetched from the CRM for the locked pages.
+        Http::assertNothingSent();
+        $this->withSession($prospect)->get('/ar/dash/billing')->assertOk()->assertSee('ميزة حصرية لزبائن Softel')->assertSee('طلب شراء ترخيص')->assertSee('dir="rtl"', false);
+    }
+
+    public function test_customers_do_not_see_the_teaser_or_locks(): void
+    {
+        $this->fakeCrm(['releases' => $this->ok([])]);
+
+        $this->withSession($this->signedIn(['is_customer' => true]))->get('/en/dash/releases')->assertOk()
+            ->assertDontSee('Exclusive to Licensed Softel Clients')->assertDontSee('Available to licensed clients');
     }
 }

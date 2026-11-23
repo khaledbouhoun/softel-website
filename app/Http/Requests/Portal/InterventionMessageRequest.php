@@ -17,7 +17,9 @@ class InterventionMessageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'body' => ['required', 'string', 'max:5000'],
+            // A reply is text, a file, or both.
+            'body' => ['required_without:file', 'nullable', 'string', 'max:5000'],
+            'file' => ['nullable', 'file', 'max:5120', 'mimes:jpg,jpeg,png,pdf,txt,zip'],
         ];
     }
 }

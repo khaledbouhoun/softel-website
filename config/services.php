@@ -37,7 +37,7 @@ return [
 
     /*
     | Google OAuth (customer portal sign-in). The redirect URI is built per locale at runtime
-    | (/{locale}/portal/auth/google/callback); every locale's URL must be whitelisted in Google Cloud Console.
+    | (/{locale}/dash/auth/google/callback); every locale's URL must be whitelisted in Google Cloud Console.
     */
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
@@ -52,6 +52,9 @@ return [
         'base_url' => env('CRM_API_URL'),
         'key' => env('CRM_API_KEY'),
         'timeout' => (int) env('CRM_API_TIMEOUT', 10),
+        // Public marketing catalogue (no key). Defaults to the portal URL with /api/public/v1.
+        'public_url' => env('CRM_PUBLIC_API_URL'),
+        'public_cache_ttl' => (int) env('CRM_PUBLIC_CACHE_TTL', 3600),
     ],
 
 ];

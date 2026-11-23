@@ -29,17 +29,71 @@ class AccountController extends Controller
             $this->portal->remember($request, (array) $overview['account']);
         }
 
+        // Sidebar badges (read by the portal layout composer).
+        $request->session()->put('portal_nav', [
+            'awaiting_customer' => (int) ($overview['awaiting_customer_count'] ?? 0),
+            'maintenance_expired' => ! (bool) ($overview['maintenance']['is_active'] ?? true),
+        ]);
+
         return view('portal.dashboard', ['overview' => $overview]);
     }
 
     public function requests(): View
     {
-        return view('portal.requests', ['requests' => (array) $this->crm->get('requests')['data']]);
+        $requests = (array) $this->crm->get('requests')['data'];
+        $trials = $this->trialsFor($requests);
+
+        return view('portal.requests', ['requests' => array_map(fn ($r) => $this->withTrial((array) $r, $trials), $requests)]);
     }
 
     public function showRequest(string $locale, int $id): View
     {
-        return view('portal.request-show', ['req' => (array) $this->crm->get("requests/{$id}")['data']]);
+        $req = (array) $this->crm->get("requests/{$id}")['data'];
+
+        return view('portal.request-show', ['req' => $this->withTrial($req, $this->trialsFor([$req]))]);
+    }
+
+    /**
+     * The customer's trials, fetched only when a trial request is on the page. A failing trials call must never
+     * break the requests pages, so it is best-effort.
+     *
+     * @param  array<int, mixed>  $requests
+     * @return array<int, mixed>
+     */
+    private function trialsFor(array $requests): array
+    {
+        if (! collect($requests)->contains(fn ($r) => ($r['type'] ?? null) === 'trial')) {
+            return [];
+        }
+
+        try {
+            return (array) $this->crm->get('trials')['data'];
+        } catch (CrmApiException) {
+            return [];
+        }
+    }
+
+    /**
+     * The CRM does not link a trial to its request: match the trial request to the customer's trial for the same
+     * product (active first, then upcoming).
+     *
+     * @param  array<string, mixed>  $req
+     * @param  array<int, mixed>  $trials
+     * @return array<string, mixed>
+     */
+    private function withTrial(array $req, array $trials): array
+    {
+        if (($req['type'] ?? null) !== 'trial' || ! isset($req['product']['id'])) {
+            return $req;
+        }
+
+        $rank = ['active' => 0, 'scheduled' => 1];
+        $match = collect($trials)
+            ->filter(fn ($tr) => (int) ($tr['product']['id'] ?? 0) === (int) $req['product']['id'] && isset($rank[$tr['state'] ?? '']))
+            ->sortBy(fn ($tr) => $rank[$tr['state']])
+            ->first();
+
+        return $match ? $req + ['trial' => $match] : $req;
     }
 
     public function cancelRequest(string $locale, int $id): RedirectResponse
@@ -89,11 +143,6 @@ class AccountController extends Controller
         $resources = collect((array) $this->crm->get('resources')['data'])->groupBy('product_id');
 
         return view('portal.products', ['products' => $products, 'resources' => $resources]);
-    }
-
-    public function updates(): View
-    {
-        return view('portal.updates', ['updates' => (array) $this->crm->get('updates')['data']]);
     }
 
     // ---- profile
@@ -146,17 +195,58 @@ class AccountController extends Controller
 
     // ---- releases
 
-    public function downloads(): View
+    public function releases(Request $request): View
     {
-        $releases = (array) $this->crm->get('releases')['data'];
+        $response = $this->crm->get('releases');
+        $releases = (array) $response['data'];
 
-        return view('portal.downloads', ['releases' => $releases, 'byProduct' => collect($releases)->groupBy(fn ($r) => $r['product']['name'] ?? '')]);
+        // The CRM says whether the maintenance plan is active; when it has expired, newer versions come back locked.
+        $maintenanceExpired = ! (bool) (((array) $response['meta'])['maintenance_active'] ?? true);
+        $request->session()->put('portal_nav', array_merge((array) $request->session()->get('portal_nav', []), ['maintenance_expired' => $maintenanceExpired]));
+
+        // Newest first, whatever the product.
+        $releases = collect($releases)->sortByDesc(fn ($r) => ($r['release_date'] ?? '').'|'.str_pad((string) ($r['id'] ?? 0), 10, '0', STR_PAD_LEFT))->values()->all();
+
+        // Distinct products for the filter bar, keyed by slug (falls back to the id when the CRM sends no slug).
+        $products = collect($releases)
+            ->map(fn ($r) => (array) ($r['product'] ?? []))
+            ->filter(fn ($p) => isset($p['name']))
+            ->mapWithKeys(fn ($p) => [(string) ($p['slug'] ?? $p['id'] ?? $p['name']) => (string) $p['name']])
+            ->all();
+
+        $selectedProduct = (string) $request->query('product', '');
+        if ($selectedProduct !== '' && ! array_key_exists($selectedProduct, $products)) {
+            $selectedProduct = '';
+        }
+
+        if ($selectedProduct !== '') {
+            $releases = array_values(array_filter(
+                $releases,
+                fn ($r) => (string) ($r['product']['slug'] ?? $r['product']['id'] ?? $r['product']['name'] ?? '') === $selectedProduct
+            ));
+        }
+
+        return view('portal.releases', [
+            'releases' => $releases,
+            'maintenanceExpired' => $maintenanceExpired,
+            'products' => $products,
+            'selectedProduct' => $selectedProduct,
+        ]);
     }
 
     /** Installers can be large: the CRM body is streamed straight through, never held in memory. */
-    public function downloadRelease(string $locale, int $id): StreamedResponse
+    public function downloadRelease(string $locale, int $id): StreamedResponse|RedirectResponse
     {
-        $upstream = $this->crm->stream("releases/{$id}/download");
+        try {
+            $upstream = $this->crm->stream("releases/{$id}/download");
+        } catch (CrmApiException $e) {
+            // Newer than the expired maintenance plan: send the customer to renew instead of an error page.
+            if ($e->status === 403 && $e->is('MAINTENANCE_REQUIRED')) {
+                return redirect()->route('portal.billing.index', $locale)->with('portal_error', __('site.portal_maintenance_expired_downloads'));
+            }
+
+            throw $e;
+        }
         $body = $upstream['body'];
 
         return response()->stream(function () use ($body): void {

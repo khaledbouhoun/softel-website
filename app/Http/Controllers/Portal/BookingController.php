@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Portal;
 use App\Exceptions\CrmApiException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\PortalSubmitRequest;
-use App\Models\Product;
 use App\Services\CrmPortalClient;
 use App\Services\PortalSession;
 use Illuminate\Contracts\View\View;
@@ -165,18 +164,14 @@ class BookingController extends Controller
     }
 
     $slug = (string) $request->query('product', '');
-    $local = $slug !== '' ? Product::where('slug', $slug)->first() : null;
-    if (!$local) {
+    if ($slug === '') {
       return null;
     }
 
-    // The website and the CRM keep separate product tables: match on the product name (any locale) or the slug.
-    $needles = collect(array_merge((array) $local->title, [$local->slug]))
-      ->map(fn($v) => Str::slug((string) $v))->filter()->all();
-
+    // The catalogue lives in the CRM: the public slug is the same one the portal catalogue exposes.
+    $needle = Str::slug($slug);
     foreach ($products as $product) {
-      $name = Str::slug((string) $product['name']);
-      if (in_array($name, $needles, true)) {
+      if (in_array($needle, array_filter([Str::slug((string) ($product['slug'] ?? '')), Str::slug((string) ($product['name'] ?? ''))]), true)) {
         return (int) $product['id'];
       }
     }

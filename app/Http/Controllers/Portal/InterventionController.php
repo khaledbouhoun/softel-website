@@ -35,7 +35,7 @@ class InterventionController extends Controller
     public function store(InterventionStoreRequest $request, string $locale): RedirectResponse
     {
         try {
-            $created = $this->crm->post('interventions', $request->validated())['data'];
+            $created = $this->crm->post('interventions', $request->safe()->except('file'))['data'];
         } catch (CrmApiException $e) {
             if (in_array($e->status, [403, 422], true)) {
                 $errors = $e->fieldErrors();
@@ -45,8 +45,24 @@ class InterventionController extends Controller
             throw $e;
         }
 
-        return redirect()->route('portal.interventions.show', ['locale' => $locale, 'id' => (int) $created['id']])
+        $id = (int) $created['id'];
+        $redirect = redirect()->route('portal.interventions.show', ['locale' => $locale, 'id' => $id])
             ->with('success', __('site.portal_intervention_sent'));
+
+        // The request exists once the CRM answered; a failed upload must not lose it, so the customer is told to retry from the page.
+        if ($request->hasFile('file')) {
+            try {
+                $this->crm->upload("interventions/{$id}/attachments", $request->file('file'));
+            } catch (CrmApiException $e) {
+                if ($e->status === 0 || $e->status >= 500) {
+                    throw $e;
+                }
+
+                return $redirect->with('portal_error', __('site.portal_upload_failed'));
+            }
+        }
+
+        return $redirect;
     }
 
     public function show(string $locale, int $id): View
@@ -60,10 +76,16 @@ class InterventionController extends Controller
     public function message(InterventionMessageRequest $request, string $locale, int $id): RedirectResponse
     {
         try {
-            $this->crm->post("interventions/{$id}/messages", ['body' => $request->validated('body')]);
+            $body = (string) $request->validated('body');
+            $request->hasFile('file')
+                ? $this->crm->upload("interventions/{$id}/messages", $request->file('file'), ['body' => $body])
+                : $this->crm->post("interventions/{$id}/messages", ['body' => $body]);
         } catch (CrmApiException $e) {
             if ($e->is('INTERVENTION_CLOSED')) {
                 return back()->with('portal_error', __('site.portal_closed_notice'));
+            }
+            if ($e->status === 422 && $request->hasFile('file')) {
+                return back()->withInput()->withErrors(['file' => __('site.portal_upload_failed')]);
             }
             throw $e;
         }
@@ -108,9 +130,17 @@ class InterventionController extends Controller
     /**
      * The browser downloads through this site; the CRM checks ownership and streams the private file.
      */
-    public function download(string $locale, int $id, int $attachmentId): Response
+    public function download(string $locale, int $id, int $attachmentId): Response|RedirectResponse
     {
-        $upstream = $this->crm->download("interventions/{$id}/attachments/{$attachmentId}");
+        try {
+            $upstream = $this->crm->download("interventions/{$id}/attachments/{$attachmentId}");
+        } catch (CrmApiException $e) {
+            // Private hotfix patches belong to the maintenance plan.
+            if ($e->status === 403 && $e->is('MAINTENANCE_REQUIRED')) {
+                return redirect()->route('portal.billing.index', $locale)->with('portal_error', __('site.portal_maintenance_expired_downloads'));
+            }
+            throw $e;
+        }
 
         return response($upstream->body(), 200, array_filter([
             'Content-Type' => $upstream->header('Content-Type') ?: 'application/octet-stream',

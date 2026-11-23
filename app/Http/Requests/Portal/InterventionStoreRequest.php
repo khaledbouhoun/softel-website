@@ -21,6 +21,8 @@ class InterventionStoreRequest extends FormRequest
             'product_id' => ['required', 'integer', 'min:1'],
             'title' => ['required', 'string', 'max:200'],
             'description' => ['required', 'string', 'max:10000'],
+            // Optional attachment sent right after the request is created.
+            'file' => ['nullable', 'file', 'max:5120', 'mimes:jpg,jpeg,png,pdf,txt,zip'],
         ];
     }
 }

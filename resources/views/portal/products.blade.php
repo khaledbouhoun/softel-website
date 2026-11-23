@@ -22,6 +22,13 @@
             <li class="text-sm text-[#64748B] dark:text-[#94A3B8]">{{ __('site.portal_no_resources') }}</li>
           @endforelse
         </ul>
+        <div class="mt-4 border-t border-[#E2E8F0] dark:border-[#26313C] pt-3">
+          <a href="{{ route('portal.releases.index', ['locale' => $currentLocale, 'product' => $product['slug'] ?? $product['id'] ?? '']) }}"
+             class="inline-flex items-center gap-1.5 text-xs font-bold text-[#009EE0] hover:underline">
+            <span>{{ __('site.portal_view_product_releases') }}</span>
+            <span aria-hidden="true" class="flip-rtl">&rarr;</span>
+          </a>
+        </div>
       </article>
     @empty
       <x-empty-state class="md:col-span-2" :title="__('site.portal_no_products')" :text="__('site.portal_no_products_text')" />

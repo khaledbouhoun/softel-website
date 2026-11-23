@@ -15,5 +15,5 @@
     <button type="button" data-preview="{{ $previewUrl }}" data-kind="{{ $isPdf ? 'pdf' : 'image' }}" data-name="{{ $a['name'] ?? '' }}"
       class="rounded-lg border border-[#CBD5E1] dark:border-[#26313C] px-3 py-1.5 text-xs font-bold hover:border-[#009EE0] hover:text-[#009EE0] focus:outline-none focus:ring-2 focus:ring-[#009EE0]">{{ __('site.portal_preview') }}</button>
   @endif
-  <a href="{{ $download }}" class="rounded-lg bg-[#009EE0] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0088c2] focus:outline-none focus:ring-2 focus:ring-[#009EE0] focus:ring-offset-2">{{ __('site.portal_download') }}</a>
+  <a href="{{ $download }}" class="rounded-lg bg-[#009EE0] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0082BA] focus:outline-none focus:ring-2 focus:ring-[#009EE0] focus:ring-offset-2">{{ __('site.portal_download') }}</a>
 </div>

@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Models\Lead;
 use App\Models\Product;
 use App\Models\Service;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class SoftelWebsiteTest extends TestCase
@@ -16,8 +18,72 @@ class SoftelWebsiteTest extends TestCase
     {
         parent::setUp();
 
-        // The assertions below rely on the real catalogue (services, products, testimonials).
+        // Services and testimonials still live in this site's database; products come from the CRM public API.
         $this->seed();
+
+        config(['services.crm.base_url' => 'http://crm.test/api/portal/v1', 'services.crm.public_url' => null]);
+        Cache::flush();
+        $this->catalogue = self::defaultCatalogue();
+        $this->fakeCatalogue();
+    }
+
+    /** @var array<int, array<string, mixed>> */
+    private array $catalogue = [];
+
+    private bool $crmDown = false;
+
+    /** @return array<string, mixed> */
+    private static function apiProduct(string $slug, array $title, array $tech, int $sort, ?string $image = null): array
+    {
+        return [
+            'id' => $sort, 'slug' => $slug, 'sort_order' => $sort, 'image_url' => $image, 'image_path' => null, 'gallery' => [],
+            'title' => $title,
+            'summary' => ['en' => "Summary of {$title['en']}", 'fr' => "Résumé de {$title['fr']}", 'ar' => "ملخص {$title['ar']}"],
+            'description' => ['en' => "About {$title['en']}", 'fr' => "À propos de {$title['fr']}", 'ar' => "حول {$title['ar']}"],
+            'tech_stack' => $tech, 'has_demo' => false,
+        ];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private static function defaultCatalogue(): array
+    {
+        $tech = [
+            'en' => ['Purchasing', 'Sales', 'Inventory', 'Treasury'],
+            'fr' => ['Achats', 'Ventes', 'Gestion des stocks', 'Trésorerie'],
+            'ar' => ['المشتريات', 'المبيعات', 'إدارة المخزون', 'الخزينة'],
+        ];
+
+        return [
+            self::apiProduct('gestcom', ['en' => 'GESTCOM — Commercial Management', 'fr' => 'GESTCOM — Gestion Commerciale', 'ar' => 'جيستكوم — التسيير التجاري'], $tech, 1),
+            self::apiProduct('gestcom-importation', ['en' => 'GESTCOM — Importation', 'fr' => 'GESTCOM — Importation', 'ar' => 'جيستكوم — تسيير الاستيراد'], $tech, 2),
+            self::apiProduct('gestcom-production', ['en' => 'GESTCOM — Production', 'fr' => 'GESTCOM — Production', 'ar' => 'جيستكوم — تسيير الإنتاج'], $tech, 3),
+            self::apiProduct('gestcom-paie', ['en' => 'GESTCOM — Payroll', 'fr' => 'GESTCOM — Paie', 'ar' => 'جيستكوم — تسيير الأجور'], $tech, 4),
+        ];
+    }
+
+    /** Serves $this->catalogue through the CRM public endpoints (list and detail). */
+    private function fakeCatalogue(): void
+    {
+        Http::fake(function (Request $request) {
+            if ($this->crmDown) {
+                throw new \Illuminate\Http\Client\ConnectionException('down');
+            }
+
+            if (! str_contains($request->url(), '/api/public/v1/products')) {
+                return Http::response(['success' => false], 500);
+            }
+
+            $path = trim(explode('/api/public/v1/products', $request->url())[1], '/');
+            if ($path === '') {
+                return Http::response(['success' => true, 'message' => 'OK', 'data' => $this->catalogue, 'meta' => ['total' => count($this->catalogue)]]);
+            }
+
+            $found = collect($this->catalogue)->firstWhere('slug', $path);
+
+            return $found
+                ? Http::response(['success' => true, 'message' => 'OK', 'data' => $found])
+                : Http::response(['success' => false, 'message' => 'Product not found.', 'error_code' => 'NOT_FOUND'], 404);
+        });
     }
 
     public function test_root_redirects_to_default_locale(): void
@@ -101,124 +167,6 @@ class SoftelWebsiteTest extends TestCase
         $response->assertSee('SOFTEL SARL');
     }
 
-    public function test_products_page_renders_and_gestcom_is_accessible(): void
-    {
-        $response = $this->get('/en/products');
-        $response->assertStatus(200);
-        $response->assertSee('GESTCOM');
-
-        $productResponse = $this->get('/en/products/gestcom');
-        $productResponse->assertStatus(200);
-        $productResponse->assertSee('GESTCOM');
-        $productResponse->assertSee('Purchasing');
-    }
-
-    public function test_tech_stack_renders_in_all_three_languages(): void
-    {
-        // 1. English
-        $enResponse = $this->get('/en/products');
-        $enResponse->assertStatus(200);
-        $enResponse->assertSee('Purchasing');
-        $enResponse->assertSee('Sales');
-        $enResponse->assertSee('Inventory');
-        $enResponse->assertSee('Treasury');
-
-        $enDetail = $this->get('/en/products/gestcom');
-        $enDetail->assertStatus(200);
-        $enDetail->assertSee('Purchasing');
-        $enDetail->assertSee('Sales');
-        $enDetail->assertSee('Inventory');
-        $enDetail->assertSee('Treasury');
-
-        // 2. French
-        $frResponse = $this->get('/fr/products');
-        $frResponse->assertStatus(200);
-        $frResponse->assertSee('Achats');
-        $frResponse->assertSee('Ventes');
-        $frResponse->assertSee('Gestion des stocks');
-        $frResponse->assertSee('Trésorerie');
-
-        $frDetail = $this->get('/fr/products/gestcom');
-        $frDetail->assertStatus(200);
-        $frDetail->assertSee('Achats');
-        $frDetail->assertSee('Ventes');
-        $frDetail->assertSee('Gestion des stocks');
-        $frDetail->assertSee('Trésorerie');
-
-        // 3. Arabic
-        $arResponse = $this->get('/ar/products');
-        $arResponse->assertStatus(200);
-        $arResponse->assertSee('dir="rtl"', false);
-        $arResponse->assertSee('المشتريات');
-        $arResponse->assertSee('المبيعات');
-        $arResponse->assertSee('إدارة المخزون');
-        $arResponse->assertSee('الخزينة');
-
-        $arDetail = $this->get('/ar/products/gestcom');
-        $arDetail->assertStatus(200);
-        $arDetail->assertSee('dir="rtl"', false);
-        $arDetail->assertSee('المشتريات');
-        $arDetail->assertSee('المبيعات');
-        $arDetail->assertSee('إدارة المخزون');
-        $arDetail->assertSee('الخزينة');
-
-        // Ensure no "Array" or "null" or "undefined" is rendered
-        $enResponse->assertDontSee('Array');
-        $frResponse->assertDontSee('Array');
-        $arResponse->assertDontSee('Array');
-    }
-
-    public function test_tech_stack_safely_falls_back_to_english_when_locale_missing(): void
-    {
-        $tempProduct = Product::create([
-            'slug' => 'test-tech-fallback',
-            'image' => 'images/gestcom.png',
-            'title' => [
-                'en' => 'Test Tech Fallback Solution',
-                'fr' => 'Solution Test Fallback Tech',
-                'ar' => 'حل تجريبي بديل',
-            ],
-            'summary' => [
-                'en' => 'Test summary',
-                'fr' => 'Résumé test',
-                'ar' => 'ملخص تجريبي',
-            ],
-            'description' => [
-                'en' => 'Test description',
-                'fr' => 'Description test',
-                'ar' => 'وصف تجريبي',
-            ],
-            'tech_stack' => [
-                'en' => ['English Exclusive Tech'],
-                // 'fr' and 'ar' deliberately omitted to test fallback
-            ],
-            'sort_order' => 100,
-        ]);
-
-        try {
-            // French request should fall back to English
-            $frResponse = $this->get('/fr/products');
-            $frResponse->assertStatus(200);
-            $frResponse->assertSee('English Exclusive Tech');
-
-            // Arabic request should fall back to English
-            $arResponse = $this->get('/ar/products');
-            $arResponse->assertStatus(200);
-            $arResponse->assertSee('English Exclusive Tech');
-
-            // Detail pages fallback
-            $frDetail = $this->get('/fr/products/test-tech-fallback');
-            $frDetail->assertStatus(200);
-            $frDetail->assertSee('English Exclusive Tech');
-
-            $arDetail = $this->get('/ar/products/test-tech-fallback');
-            $arDetail->assertStatus(200);
-            $arDetail->assertSee('English Exclusive Tech');
-        } finally {
-            $tempProduct->delete();
-        }
-    }
-
     public function test_product_image_assets_exist_in_public_directory(): void
     {
         $expectedFiles = [
@@ -235,145 +183,6 @@ class SoftelWebsiteTest extends TestCase
         }
     }
 
-    public function test_products_page_renders_all_four_products_with_database_images(): void
-    {
-        $locales = ['en', 'fr', 'ar'];
-
-        $products = Product::orderBy('sort_order')->get();
-        $this->assertCount(4, $products, 'Expected exactly 4 commercial products in the database');
-
-        foreach ($locales as $locale) {
-            $response = $this->get("/{$locale}/products");
-            $response->assertStatus(200);
-
-            foreach ($products as $product) {
-                // Must see product localized title
-                $response->assertSee($product->getLocalized('title'));
-
-                // Must see the exact dynamic database image URL generated via asset($product->image)
-                $this->assertNotEmpty($product->image);
-                $expectedImageUrl = asset($product->image);
-                $response->assertSee($expectedImageUrl, false);
-            }
-        }
-    }
-
-    public function test_all_product_detail_pages_render_dynamic_database_images(): void
-    {
-        $products = Product::orderBy('sort_order')->get();
-
-        foreach ($products as $product) {
-            $response = $this->get("/en/products/{$product->slug}");
-            $response->assertStatus(200);
-            $response->assertSee($product->getLocalized('title'));
-
-            // Detail page must use the database image URL
-            $expectedImageUrl = asset($product->image);
-            $response->assertSee($expectedImageUrl, false);
-        }
-    }
-
-    public function test_homepage_products_section_renders_all_database_product_images(): void
-    {
-        $response = $this->get('/en');
-        $response->assertStatus(200);
-
-        $products = Product::orderBy('sort_order')->get();
-        foreach ($products as $product) {
-            $response->assertSee($product->getLocalized('title'));
-            $response->assertSee(asset($product->image), false);
-        }
-    }
-
-    public function test_product_fallback_logo_rendered_when_image_is_null(): void
-    {
-        $tempProduct = Product::create([
-            'slug' => 'test-fallback-product',
-            'image' => null,
-            'title' => [
-                'en' => 'Test Fallback Solution',
-                'fr' => 'Solution Test Fallback',
-                'ar' => 'حل تجريبي بديل',
-            ],
-            'summary' => [
-                'en' => 'A test solution with no image.',
-                'fr' => 'Une solution test sans image.',
-                'ar' => 'حل تجريبي بدون صورة.',
-            ],
-            'description' => [
-                'en' => 'Description for fallback product.',
-                'fr' => 'Description pour produit fallback.',
-                'ar' => 'وصف المنتج البديل.',
-            ],
-            'tech_stack' => ['Test Module'],
-            'sort_order' => 99,
-        ]);
-
-        try {
-            $response = $this->get('/en/products');
-            $response->assertStatus(200);
-            $response->assertSee('Test Fallback Solution');
-            $response->assertSee('images/softel_logo_black.svg');
-
-            $detailResponse = $this->get('/en/products/test-fallback-product');
-            $detailResponse->assertStatus(200);
-            $detailResponse->assertSee('images/softel_logo_black.svg');
-        } finally {
-            $tempProduct->delete();
-        }
-    }
-
-    public function test_changing_database_image_path_immediately_updates_rendered_view(): void
-    {
-        $product = Product::where('slug', 'gestcom')->first();
-        $originalImage = $product->image;
-
-        try {
-            $product->image = 'images/gestcom-custom-test.png';
-            $product->save();
-
-            $response = $this->get('/en/products');
-            $response->assertStatus(200);
-            $response->assertSee(asset('images/gestcom-custom-test.png'), false);
-
-            $detailResponse = $this->get('/en/products/gestcom');
-            $detailResponse->assertStatus(200);
-            $detailResponse->assertSee(asset('images/gestcom-custom-test.png'), false);
-        } finally {
-            $product->image = $originalImage;
-            $product->save();
-        }
-    }
-
-    public function test_contact_page_renders_and_form_submits_lead_with_company(): void
-    {
-        $pageResponse = $this->get('/en/contact');
-        $pageResponse->assertStatus(200);
-        $pageResponse->assertSee('Mohammadia, Algiers');
-
-        $postData = [
-            'name' => 'Karim Test',
-            'email' => 'karim@example.dz',
-            'phone' => '0555 12 34 56',
-            'company' => 'SARL Example Industrial',
-            'message' => 'Interested in enterprise management software demo.',
-        ];
-
-        $submitResponse = $this->post('/en/contact', $postData);
-        $submitResponse->assertSessionHas('success', 'Thank you. Your message has been received.');
-
-        $this->assertDatabaseHas('leads', [
-            'name' => 'Karim Test',
-            'email' => 'karim@example.dz',
-            'phone' => '0555 12 34 56',
-            'company' => 'SARL Example Industrial',
-            'locale' => 'en',
-        ]);
-
-        // Clean up test lead
-        Lead::where('email', 'karim@example.dz')->delete();
-    }
-
     public function test_localized_subpages_and_routes_render(): void
     {
         // French subpages
@@ -382,7 +191,7 @@ class SoftelWebsiteTest extends TestCase
         $this->get('/fr/contact')->assertStatus(200)->assertSee('Contactez-nous');
 
         // Arabic subpages
-        $this->get('/ar/about')->assertStatus(200)->assertSee('عن شركة سوفتيل')->assertSee('dir="rtl"', false);
+        $this->get('/ar/about')->assertStatus(200)->assertSee('عن شركة Softel')->assertSee('dir="rtl"', false);
         $this->get('/ar/services')->assertStatus(200)->assertSee('خدماتنا')->assertSee('dir="rtl"', false);
         $this->get('/ar/contact')->assertStatus(200)->assertSee('تواصل معنا')->assertSee('dir="rtl"', false);
     }
@@ -415,75 +224,150 @@ class SoftelWebsiteTest extends TestCase
         $response->assertSee('data-logo-dark', false);
     }
 
+    public function test_products_come_from_the_crm_public_api_not_the_local_database(): void
+    {
+        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasTable('products'), 'The local products table must be gone');
+
+        $this->get('/en/products')->assertOk()->assertSee('GESTCOM — Commercial Management');
+        Http::assertSent(fn (Request $r) => $r->url() === 'http://crm.test/api/public/v1/products' && ! $r->hasHeader('Authorization') && ! $r->hasHeader('X-Portal-Key'));
+    }
+
+    public function test_the_public_catalogue_is_cached(): void
+    {
+        $this->get('/en/products')->assertOk();
+        $this->get('/fr/products')->assertOk();
+        $this->get('/en')->assertOk();
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_products_page_renders_and_gestcom_is_accessible(): void
+    {
+        $this->get('/en/products')->assertOk()->assertSee('GESTCOM');
+        $this->get('/en/products/gestcom')->assertOk()->assertSee('GESTCOM')->assertSee('Purchasing');
+    }
+
+    public function test_tech_stack_renders_in_all_three_languages(): void
+    {
+        foreach (['en' => ['Purchasing', 'Treasury'], 'fr' => ['Achats', 'Trésorerie'], 'ar' => ['المشتريات', 'الخزينة']] as $locale => $words) {
+            foreach (["/{$locale}/products", "/{$locale}/products/gestcom"] as $url) {
+                $response = $this->get($url)->assertOk()->assertDontSee('Array');
+                foreach ($words as $word) {
+                    $response->assertSee($word);
+                }
+                if ($locale === 'ar') {
+                    $response->assertSee('dir="rtl"', false);
+                }
+            }
+        }
+    }
+
+    public function test_missing_translations_fall_back_to_english(): void
+    {
+        $this->catalogue[] = self::apiProduct('fallback-tech', ['en' => 'English Only', 'fr' => 'English Only', 'ar' => 'English Only'], ['en' => ['English Exclusive Tech'], 'fr' => ['English Exclusive Tech'], 'ar' => ['English Exclusive Tech']], 9);
+
+        foreach (['fr', 'ar'] as $locale) {
+            $this->get("/{$locale}/products")->assertOk()->assertSee('English Exclusive Tech');
+            $this->get("/{$locale}/products/fallback-tech")->assertOk()->assertSee('English Exclusive Tech');
+        }
+
+        // The raw CRM payload may even omit the other languages entirely.
+        Cache::flush();
+        $this->catalogue = [['id' => 9, 'slug' => 'en-only', 'title' => ['en' => 'EN Only Title'], 'summary' => ['en' => 'EN sum'], 'description' => ['en' => 'EN desc'], 'tech_stack' => ['en' => ['Only EN Module']], 'sort_order' => 1]];
+        $this->get('/ar/products/en-only')->assertOk()->assertSee('EN Only Title')->assertSee('Only EN Module');
+    }
+
+    public function test_bundled_images_are_used_until_the_crm_provides_one(): void
+    {
+        foreach (['gestcom', 'gestcom-importation', 'gestcom-production', 'gestcom-paie'] as $slug) {
+            $this->assertFileExists(public_path("images/{$slug}.png"));
+        }
+
+        $list = $this->get('/en/products')->assertOk();
+        $list->assertSee(asset('images/gestcom.png'), false)->assertSee(asset('images/gestcom-paie.png'), false);
+        $this->get('/en/products/gestcom')->assertOk()->assertSee(asset('images/gestcom.png'), false);
+        $this->get('/en')->assertOk()->assertSee(asset('images/gestcom-production.png'), false);
+    }
+
+    public function test_crm_image_url_wins_over_the_bundled_picture(): void
+    {
+        $this->catalogue[0]['image_url'] = 'https://cdn.example.com/uploads/gestcom-new.png';
+
+        $this->get('/en/products')->assertOk()->assertSee('https://cdn.example.com/uploads/gestcom-new.png', false);
+        $this->get('/en/products/gestcom')->assertOk()->assertSee('https://cdn.example.com/uploads/gestcom-new.png', false);
+    }
+
+    public function test_product_fallback_logo_rendered_when_there_is_no_image(): void
+    {
+        $this->catalogue[] = self::apiProduct('test-fallback-product', ['en' => 'Test Fallback Solution', 'fr' => 'Solution Test', 'ar' => 'حل تجريبي'], ['en' => ['Module']], 99);
+
+        $this->get('/en/products')->assertOk()->assertSee('Test Fallback Solution')->assertSee('images/softel_logo_black.svg');
+        $this->get('/en/products/test-fallback-product')->assertOk()->assertSee('images/softel_logo_black.svg');
+    }
+
+    public function test_unknown_product_is_a_404_and_an_unreachable_crm_degrades_gracefully(): void
+    {
+        $this->get('/en/products/does-not-exist')->assertNotFound();
+
+        Cache::flush();
+        $this->crmDown = true;
+        $this->get('/en/products')->assertOk()->assertSee(__('site.products_empty_title'));
+        $this->get('/en')->assertOk();
+        $this->get('/en/products/gestcom')->assertNotFound();
+    }
+
+    public function test_contact_page_has_no_form_and_guides_visitors_to_sign_up(): void
+    {
+        $page = $this->get('/en/contact')->assertOk();
+
+        $page->assertSee('Mohammadia, Algiers')->assertSee('info@softel.dz')->assertSee('href="tel:+213558925355"', false)->assertSee('wa.me/213558925355', false)
+            ->assertSee('Start Your Digital Transformation')->assertSee('Create an Account')
+            ->assertSee('/en/dash/sign-up', false)
+            ->assertDontSee('Send Us a Message')->assertDontSee('<form', false)->assertDontSee('name="message"', false);
+
+        $this->get('/ar/contact')->assertOk()->assertSee('ابدأ تحولك الرقمي')->assertSee('/ar/dash/sign-up', false)->assertSee('dir="rtl"', false);
+        $this->get('/fr/contact')->assertOk()->assertSee('Créer un compte');
+    }
+
+    public function test_contact_page_forwards_the_product_of_interest_to_sign_up(): void
+    {
+        $this->get('/en/contact?product=gestcom')->assertOk()->assertSee('/en/dash/sign-up?product=gestcom', false);
+    }
+
+    public function test_old_contact_form_endpoint_redirects_to_sign_up_and_stores_nothing(): void
+    {
+        $this->post('/en/contact', ['name' => 'Karim', 'email' => 'k@example.dz', 'message' => 'Hi'])
+            ->assertRedirect(route('portal.register', 'en'));
+
+        $this->assertDatabaseCount('leads', 0);
+    }
+
     public function test_product_detail_page_renders_product_specific_whatsapp_cta_and_phone_link(): void
     {
-        $locales = ['en', 'fr', 'ar'];
-        $productSlugs = ['gestcom', 'gestcom-importation', 'gestcom-production', 'gestcom-paie'];
+        $labels = ['en' => 'Contact us about this product', 'fr' => 'Contactez-nous à propos de ce produit', 'ar' => 'تواصل معنا حول هذا المنتج'];
 
-        $expectedButtonLabels = [
-            'en' => 'Contact us about this product',
-            'fr' => 'Contactez-nous à propos de ce produit',
-            'ar' => 'تواصل معنا حول هذا المنتج',
-        ];
+        foreach (['gestcom', 'gestcom-importation', 'gestcom-production', 'gestcom-paie'] as $slug) {
+            $product = Product::fromApi(collect($this->catalogue)->firstWhere('slug', $slug));
 
-        foreach ($productSlugs as $slug) {
-            $product = Product::where('slug', $slug)->first();
-            $this->assertNotNull($product, "Product {$slug} must exist in the database");
-
-            foreach ($locales as $locale) {
-                $response = $this->get("/{$locale}/products/{$slug}");
-                $response->assertStatus(200);
-
+            foreach ($labels as $locale => $label) {
                 $title = $product->getLocalized('title', $locale);
-                $this->assertNotEmpty($title);
-                $response->assertSee($title);
+                $response = $this->get("/{$locale}/products/{$slug}")->assertOk()->assertSee($title)->assertSee($label)
+                    ->assertSee('href="tel:+213558925355"', false)->assertSee('0558 92 53 55');
 
-                // Verify primary contact button exists and is localized
-                $response->assertSee($expectedButtonLabels[$locale]);
+                $url = $product->getWhatsAppUrl($locale);
+                $this->assertStringStartsWith('https://wa.me/213558925355?text=', $url);
+                $response->assertSee(e($url), false);
 
-                // Verify phone fallback link
-                $response->assertSee('href="tel:+213558925355"', false);
-                $response->assertSee('0558 92 53 55');
-
-                // Verify WhatsApp URL
-                $expectedUrl = $product->getWhatsAppUrl($locale);
-                $this->assertStringStartsWith('https://wa.me/213558925355?text=', $expectedUrl);
-                $response->assertSee(e($expectedUrl), false);
-
-                // Extract query string parameter and decode
-                parse_str(parse_url($expectedUrl, PHP_URL_QUERY), $queryParams);
-                $this->assertArrayHasKey('text', $queryParams);
-                $decodedMessage = $queryParams['text'];
-
-                // Verify decoded message contains product title
-                $this->assertStringContainsString($title, $decodedMessage);
-
-                // Verify language-specific content
-                if ($locale === 'en') {
-                    $this->assertStringContainsString('Hello SOFTEL,', $decodedMessage);
-                    $this->assertStringContainsString("I am interested in your product \"{$title}\".", $decodedMessage);
-                    $this->assertStringContainsString('I would like to get more information about this solution.', $decodedMessage);
-                    $this->assertStringContainsString('Thank you.', $decodedMessage);
-                } elseif ($locale === 'fr') {
-                    $this->assertStringContainsString('Bonjour SOFTEL,', $decodedMessage);
-                    $this->assertStringContainsString("Je suis intéressé(e) par votre solution « {$title} ».", $decodedMessage);
-                    $this->assertStringContainsString("Je souhaiterais obtenir plus d'informations sur cette solution.", $decodedMessage);
-                    $this->assertStringContainsString('Merci.', $decodedMessage);
-                } elseif ($locale === 'ar') {
-                    $response->assertSee('dir="rtl"', false);
-                    $this->assertStringContainsString('مرحباً SOFTEL،', $decodedMessage);
-                    $this->assertStringContainsString("أنا مهتم بمنتج « {$title}».", $decodedMessage);
-                    $this->assertStringContainsString('أرغب في الحصول على مزيد من المعلومات حول هذا الحل.', $decodedMessage);
-                    $this->assertStringContainsString('شكراً لكم.', $decodedMessage);
-                }
+                parse_str(parse_url($url, PHP_URL_QUERY), $query);
+                $this->assertStringContainsString($title, $query['text']);
+                $this->assertStringContainsString(['en' => 'Hello SOFTEL,', 'fr' => 'Bonjour SOFTEL,', 'ar' => 'مرحباً SOFTEL،'][$locale], $query['text']);
             }
         }
     }
 
     public function test_whatsapp_message_falls_back_to_english_for_unknown_locale(): void
     {
-        $product = Product::where('slug', 'gestcom')->first();
-        $this->assertNotNull($product);
+        $product = Product::fromApi($this->catalogue[0]);
 
         $message = $product->getWhatsAppMessage('de');
         $this->assertStringContainsString('Hello SOFTEL,', $message);

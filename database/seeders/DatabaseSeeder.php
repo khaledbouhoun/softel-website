@@ -10,12 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             ServiceSeeder::class,
-            ProductSeeder::class,
             TestimonialSeeder::class,
         ]);
-
-        if (! app()->runningUnitTests()) {
-            $this->call(LeadSeeder::class);
-        }
     }
 }

@@ -43,6 +43,7 @@
     @endif
 
     <div class="flex flex-wrap gap-3">
+      @include('portal.partials.trial-action', ['req' => $req])
       @if (in_array($state, ['rejected', 'cancelled', 'expired'], true))
         <x-button :href="route('portal.request.create', array_filter($retryQuery))">
           {{ $state === 'rejected' && ($req['type'] ?? '') === 'demo' ? __('site.portal_choose_another_time') : __('site.portal_request_again') }}

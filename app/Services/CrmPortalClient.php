@@ -60,9 +60,9 @@ class CrmPortalClient
      *
      * @return array{data: mixed, meta: mixed}
      */
-    public function upload(string $path, UploadedFile $file): array
+    public function upload(string $path, UploadedFile $file, array $fields = []): array
     {
-        return $this->send('upload', $path, ['file' => $file], true);
+        return $this->send('upload', $path, ['file' => $file, 'fields' => $fields], true);
     }
 
     /**
@@ -199,7 +199,7 @@ class CrmPortalClient
             $response = match ($method) {
                 // Idempotent reads may retry on a dropped connection; writes never retry.
                 'get' => $request->retry(2, 150, fn ($e) => $e instanceof ConnectionException, throw: false)->get($this->url($path), $data),
-                'upload' => $request->attach('file', $data['file']->getContent(), $data['file']->getClientOriginalName())->post($this->url($path)),
+                'upload' => $request->attach('file', $data['file']->getContent(), $data['file']->getClientOriginalName())->post($this->url($path), $data['fields'] ?? []),
                 'patch' => $request->asJson()->patch($this->url($path), $data),
                 'delete' => $request->asJson()->delete($this->url($path), $data),
                 default => $request->asJson()->post($this->url($path), $data),

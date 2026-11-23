@@ -13,7 +13,8 @@
   @if (is_array($appt) && ! empty($appt['starts_at']))
     <p class="mt-3 text-sm text-[#334155] dark:text-[#CBD5E1]"><span class="font-semibold">{{ __('site.portal_when') }}:</span> {{ \App\Support\PortalFormat::range($appt['starts_at'], $appt['ends_at'] ?? null) }}</p>
   @endif
-  <div class="mt-4">
+  <div class="mt-4 flex flex-wrap items-center gap-4">
+    @include('portal.partials.trial-action', ['req' => $req])
     <a class="text-sm font-bold text-[#009EE0] hover:underline" href="{{ route('portal.requests.show', ['locale' => $currentLocale, 'id' => $req['id']]) }}">{{ __('site.portal_details') }}</a>
   </div>
 </article>

@@ -2,42 +2,27 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Lead;
-use App\Models\Product;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
+/**
+ * Direct contact details plus a call to action: visitors register in the customer area, where they become a
+ * tracked prospect in the CRM (demos, trials, tickets). There is no detached message form any more.
+ */
 class ContactController extends Controller
 {
     public function create(Request $request): View
     {
-        $products = Product::orderBy('sort_order')->get();
-        $selectedProduct = $request->query('product')
-            ? Product::where('slug', $request->query('product'))->first()
-            : null;
-        $source = $selectedProduct ? 'product_page' : 'contact_page';
+        $slug = (string) $request->query('product', '');
+        $product = preg_match('/^[a-z0-9-]{1,100}$/i', $slug) ? $slug : null;
 
-        return view('contact', compact('products', 'selectedProduct', 'source'));
+        return view('contact', ['registerParams' => array_filter(['product' => $product])]);
     }
 
-    public function store(Request $request): RedirectResponse
+    /** Old form endpoint (cached pages, bookmarks): send the visitor to the sign-up page instead. */
+    public function store(string $locale): RedirectResponse
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'phone' => 'nullable|string|max:50',
-            'company' => 'nullable|string|max:255',
-            'product_id' => 'nullable|exists:products,id',
-            'source' => 'nullable|in:contact_page,product_page',
-            'message' => 'required|string|max:2000',
-        ]);
-
-        $data['locale'] = app()->getLocale();
-        $data['source'] ??= 'contact_page';
-
-        Lead::create($data);
-
-        return back()->with('success', __('site.contact_success'));
+        return redirect()->route('portal.register', $locale, 303);
     }
 }

@@ -4,11 +4,13 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Portal\AccountController;
 use App\Http\Controllers\Portal\AuthController;
+use App\Http\Controllers\Portal\BillingController;
 use App\Http\Controllers\Portal\BookingController;
 use App\Http\Controllers\Portal\InterventionController;
 use App\Http\Controllers\Portal\PasswordController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ServiceController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Redirect root to default locale
@@ -28,13 +30,26 @@ Route::prefix('{locale}')
         Route::get('/services/{service:slug}', [ServiceController::class, 'show'])->name('services.show');
 
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-        Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
+        Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
 
         Route::get('/contact', [ContactController::class, 'create'])->name('contact.create');
         Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 
+        // Legacy URLs: /{locale}/portal/... -> /{locale}/dash/... (301, path + query string kept).
+        // Skipped if the prefix is ever set back to "portal" (it would redirect to itself).
+        if (config('portal.prefix') !== 'portal') {
+            Route::get('/portal/{any?}', function (Request $request, string $locale, ?string $any = null) {
+                $target = '/'.$locale.'/'.config('portal.prefix').($any !== null && $any !== '' ? '/'.$any : '');
+                if (($query = $request->getQueryString()) !== null && $query !== '') {
+                    $target .= '?'.$query;
+                }
+
+                return redirect($target, 301);
+            })->where('any', '.*');
+        }
+
         // Customer portal (all data comes from the CRM portal API, server-side).
-        Route::prefix('portal')->group(function () {
+        Route::prefix(config('portal.prefix'))->group(function () {
             Route::get('/sign-in', [AuthController::class, 'showLogin'])->name('portal.login');
             Route::get('/sign-up', [AuthController::class, 'showRegister'])->name('portal.register');
             Route::get('/forgot-password', [PasswordController::class, 'request'])->name('portal.password.request');
@@ -76,10 +91,21 @@ Route::prefix('{locale}')
                 Route::post('/appointments/{id}/decline', [AccountController::class, 'declineAppointment'])->whereNumber('id')->name('portal.appointments.decline');
 
                 Route::get('/trials', [AccountController::class, 'trials'])->name('portal.trials');
-                Route::get('/products', [AccountController::class, 'products'])->name('portal.products');
-                Route::get('/updates', [AccountController::class, 'updates'])->name('portal.updates');
-                Route::get('/downloads', [AccountController::class, 'downloads'])->name('portal.downloads');
-                Route::get('/downloads/{id}', [AccountController::class, 'downloadRelease'])->whereNumber('id')->name('portal.downloads.file');
+                // Client-only areas: prospects see a teaser instead (PortalCustomerOnly).
+                Route::middleware('portal.customer')->group(function () {
+                    Route::get('/products', [AccountController::class, 'products'])->name('portal.products');
+                    // One hub for release notes and installers (it replaces the former "updates" and "downloads" pages).
+                    Route::get('/releases', [AccountController::class, 'releases'])->name('portal.releases.index');
+                    Route::get('/releases/{id}/download', [AccountController::class, 'downloadRelease'])->whereNumber('id')->name('portal.releases.download');
+                });
+                Route::get('/updates', fn (string $locale) => redirect()->route('portal.releases.index', $locale, 301));
+                Route::get('/downloads', fn (string $locale) => redirect()->route('portal.releases.index', $locale, 301));
+                Route::get('/downloads/{id}', fn (string $locale, int $id) => redirect()->route('portal.releases.download', ['locale' => $locale, 'id' => $id], 301))->whereNumber('id');
+
+                Route::middleware('portal.customer')->group(function () {
+                Route::get('/billing', [BillingController::class, 'index'])->name('portal.billing.index');
+                Route::post('/billing/renew', [BillingController::class, 'requestRenewal'])->middleware('throttle:6,1')->name('portal.billing.renew');
+                Route::get('/billing/invoices/{id}', [BillingController::class, 'invoice'])->whereNumber('id')->name('portal.billing.invoice');
 
                 Route::get('/support', [InterventionController::class, 'index'])->name('portal.interventions.index');
                 Route::get('/support/new', [InterventionController::class, 'create'])->name('portal.interventions.create');
@@ -90,6 +116,7 @@ Route::prefix('{locale}')
                 Route::post('/support/{id}/attachments', [InterventionController::class, 'attach'])->whereNumber('id')->name('portal.interventions.attach');
                 Route::get('/support/{id}/attachments/{attachmentId}', [InterventionController::class, 'download'])->whereNumber(['id', 'attachmentId'])->name('portal.interventions.download');
                 Route::get('/support/{id}/attachments/{attachmentId}/preview', [InterventionController::class, 'preview'])->whereNumber(['id', 'attachmentId'])->name('portal.interventions.preview');
+                });
             });
         });
     });

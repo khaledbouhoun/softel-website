@@ -22,7 +22,7 @@
         </div>
     </section>
 
-    {{-- Contact Information & Form --}}
+    {{-- Contact information & customer-area call to action --}}
     <section class="py-20 bg-white dark:bg-[#0B0F14]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
             <div class="grid lg:grid-cols-12 gap-12 items-start">
@@ -101,98 +101,35 @@
                     </div>
                 </div>
 
-                {{-- Right: Contact Lead Form --}}
+                {{-- Right: guide visitors into the customer area (they become a tracked prospect in the CRM) --}}
                 <div class="lg:col-span-7 bg-white dark:bg-[#111820] rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] p-8 sm:p-10 shadow-sm">
-                    <h2 class="text-2xl font-bold text-[#111111] dark:text-[#F8FAFC] mb-6">{{ __('site.contact_form_title') }}</h2>
+                    <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#009EE0]/10 text-[#009EE0]" aria-hidden="true">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                    </span>
+                    <h2 class="mt-5 text-2xl sm:text-3xl font-extrabold text-[#111111] dark:text-[#F8FAFC]">{{ __('site.contact_portal_card_title') }}</h2>
+                    <p class="mt-3 text-[#475569] dark:text-[#94A3B8] leading-relaxed">{{ __('site.contact_portal_card_text') }}</p>
 
-                    @if (session('success'))
-                        <div class="mb-6 p-4 rounded-xl bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-300 text-sm flex items-center gap-3">
-                            <svg class="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                            </svg>
-                            <span>{{ session('success') }}</span>
-                        </div>
-                    @endif
+                    <ul class="mt-6 space-y-3 text-sm text-[#334155] dark:text-[#CBD5E1]">
+                        @foreach (['contact_portal_benefit_demo', 'contact_portal_benefit_request', 'contact_portal_benefit_tickets'] as $key)
+                            <li class="flex items-start gap-3">
+                                <svg class="w-5 h-5 mt-0.5 shrink-0 text-[#10B981]" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                                <span>{{ __('site.'.$key) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
 
-                    <form method="POST" action="{{ route('contact.store', $currentLocale) }}" class="space-y-6">
-                        @csrf
-                        <input type="hidden" name="source" value="{{ old('source', $source) }}">
-
-                        <div class="grid sm:grid-cols-2 gap-6">
-                            <div>
-                                <label class="block text-xs font-bold text-[#111111] dark:text-[#CBD5E1] uppercase tracking-wider mb-2">
-                                    {{ __('site.contact_name') }} <span class="text-red-500">*</span>
-                                </label>
-                                <input type="text" name="name" value="{{ old('name') }}" required
-                                       class="w-full bg-white dark:bg-[#0B0F14] text-[#111111] dark:text-[#F8FAFC] placeholder-gray-400 dark:placeholder-gray-500 border border-gray-300 dark:border-[#26313C] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#009EE0] focus:border-[#009EE0] transition"
-                                       placeholder="{{ __('site.contact_name_placeholder') }}">
-                                @error('name') <p class="text-red-600 dark:text-red-400 text-xs mt-1.5">{{ $message }}</p> @enderror
-                            </div>
-
-                            <div>
-                                <label class="block text-xs font-bold text-[#111111] dark:text-[#CBD5E1] uppercase tracking-wider mb-2">
-                                    {{ __('site.contact_email') }} <span class="text-red-500">*</span>
-                                </label>
-                                <input type="email" name="email" value="{{ old('email') }}" required
-                                       class="w-full bg-white dark:bg-[#0B0F14] text-[#111111] dark:text-[#F8FAFC] placeholder-gray-400 dark:placeholder-gray-500 border border-gray-300 dark:border-[#26313C] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#009EE0] focus:border-[#009EE0] transition"
-                                       placeholder="{{ __('site.contact_email_placeholder') }}">
-                                @error('email') <p class="text-red-600 dark:text-red-400 text-xs mt-1.5">{{ $message }}</p> @enderror
-                            </div>
-                        </div>
-
-                        <div class="grid sm:grid-cols-2 gap-6">
-                            <div>
-                                <label class="block text-xs font-bold text-[#111111] dark:text-[#CBD5E1] uppercase tracking-wider mb-2">
-                                    {{ __('site.contact_phone') }}
-                                </label>
-                                <input type="text" name="phone" value="{{ old('phone') }}"
-                                       class="w-full bg-white dark:bg-[#0B0F14] text-[#111111] dark:text-[#F8FAFC] placeholder-gray-400 dark:placeholder-gray-500 border border-gray-300 dark:border-[#26313C] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#009EE0] focus:border-[#009EE0] transition"
-                                       placeholder="{{ __('site.contact_phone_placeholder') }}">
-                                @error('phone') <p class="text-red-600 dark:text-red-400 text-xs mt-1.5">{{ $message }}</p> @enderror
-                            </div>
-
-                            <div>
-                                <label class="block text-xs font-bold text-[#111111] dark:text-[#CBD5E1] uppercase tracking-wider mb-2">
-                                    {{ __('site.contact_company') }}
-                                </label>
-                                <input type="text" name="company" value="{{ old('company') }}"
-                                       class="w-full bg-white dark:bg-[#0B0F14] text-[#111111] dark:text-[#F8FAFC] placeholder-gray-400 dark:placeholder-gray-500 border border-gray-300 dark:border-[#26313C] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#009EE0] focus:border-[#009EE0] transition"
-                                       placeholder="{{ __('site.contact_company_placeholder') }}">
-                                @error('company') <p class="text-red-600 dark:text-red-400 text-xs mt-1.5">{{ $message }}</p> @enderror
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="product_id" class="block text-xs font-bold text-[#111111] dark:text-[#CBD5E1] uppercase tracking-wider mb-2">
-                                {{ __('site.contact_product') }}
-                            </label>
-                            <select id="product_id" name="product_id"
-                                    class="w-full bg-white dark:bg-[#0B0F14] text-[#111111] dark:text-[#F8FAFC] border border-gray-300 dark:border-[#26313C] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#009EE0] focus:border-[#009EE0] transition">
-                                <option value="">{{ __('site.contact_product_placeholder') }}</option>
-                                @foreach ($products as $product)
-                                    <option value="{{ $product->id }}" @selected((string) old('product_id', $selectedProduct?->id) === (string) $product->id)>
-                                        {{ $product->getLocalized('title') }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('product_id') <p class="text-red-600 dark:text-red-400 text-xs mt-1.5">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-[#111111] dark:text-[#CBD5E1] uppercase tracking-wider mb-2">
-                                {{ __('site.contact_message') }} <span class="text-red-500">*</span>
-                            </label>
-                            <textarea name="message" rows="5" required
-                                      class="w-full bg-white dark:bg-[#0B0F14] text-[#111111] dark:text-[#F8FAFC] placeholder-gray-400 dark:placeholder-gray-500 border border-gray-300 dark:border-[#26313C] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#009EE0] focus:border-[#009EE0] transition"
-                                      placeholder="{{ __('site.contact_message_placeholder') }}">{{ old('message') }}</textarea>
-                            @error('message') <p class="text-red-600 dark:text-red-400 text-xs mt-1.5">{{ $message }}</p> @enderror
-                        </div>
-
-                        <button type="submit"
-                                class="w-full sm:w-auto bg-[#009EE0] hover:bg-[#0088c2] text-white font-bold px-8 py-3.5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200">
-                            {{ __('site.contact_submit') }}
-                        </button>
-                    </form>
+                    <div class="mt-8 flex flex-wrap items-center gap-3">
+                        <x-button :href="route('portal.register', ['locale' => $currentLocale] + $registerParams)">{{ __('site.contact_create_account') }}</x-button>
+                        <a href="https://wa.me/213558925355?text={{ urlencode(__('site.contact_whatsapp_message')) }}" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center gap-2 rounded-lg border border-[#25D366] px-5 py-2.5 text-sm font-semibold text-[#128C7E] dark:text-[#25D366] hover:bg-[#25D366]/10 transition">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.9 11.9 0 0012.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.15 1.6 5.96L0 24l6.26-1.64a11.9 11.9 0 005.78 1.48h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.42zM12.05 21.8h-.01a9.9 9.9 0 01-5.04-1.38l-.36-.21-3.72.97.99-3.62-.24-.37a9.87 9.87 0 01-1.52-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 012.9 6.99c0 5.46-4.44 9.9-9.9 9.9zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>
+                            {{ __('site.contact_whatsapp_cta') }}
+                        </a>
+                    </div>
+                    <p class="mt-5 text-sm text-[#64748B] dark:text-[#94A3B8]">
+                        {{ __('site.contact_have_account') }}
+                        <a href="{{ route('portal.login', $currentLocale) }}" class="font-semibold text-[#009EE0] hover:underline">{{ __('site.contact_sign_in') }}</a>
+                    </p>
                 </div>
             </div>
         </div>
