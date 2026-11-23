@@ -2,27 +2,56 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-
-class Product extends Model
+/**
+ * A public marketing product. NOT a database model: the CRM is the single source of truth and the catalogue is
+ * fetched from its public API (see App\Services\CrmPublicClient). Kept in App\Models so views keep the same API.
+ */
+class Product
 {
-    use HasFactory;
+    /**
+     * @param  array<string, string>  $title
+     * @param  array<string, string>  $summary
+     * @param  array<string, string>  $description
+     * @param  array<string, array<int, string>>  $tech_stack
+     */
+    public function __construct(
+        public readonly ?int $id,
+        public readonly string $slug,
+        public readonly ?string $image,
+        public readonly array $title,
+        public readonly array $summary,
+        public readonly array $description,
+        public readonly array $tech_stack,
+        public readonly int $sort_order = 0,
+    ) {}
 
-    protected $fillable = ['slug', 'image', 'title', 'summary', 'description', 'tech_stack', 'sort_order'];
+    /** @param  array<string, mixed>  $data  one item of GET /api/public/v1/products */
+    public static function fromApi(array $data): self
+    {
+        $slug = (string) ($data['slug'] ?? '');
+        $image = $data['image_url'] ?? null;
 
-    protected $casts = [
-        'title' => 'array',
-        'summary' => 'array',
-        'description' => 'array',
-        'tech_stack' => 'array', // e.g. ['Laravel', 'PostgreSQL', 'Firebase']
-    ];
+        // No picture uploaded in the CRM yet: use the one shipped with the website, when there is one.
+        if (blank($image) && $slug !== '' && is_file(public_path("images/{$slug}.png"))) {
+            $image = "images/{$slug}.png";
+        }
+
+        return new self(
+            id: isset($data['id']) ? (int) $data['id'] : null,
+            slug: $slug,
+            image: filled($image) ? (string) $image : null,
+            title: (array) ($data['title'] ?? []),
+            summary: (array) ($data['summary'] ?? []),
+            description: (array) ($data['description'] ?? []),
+            tech_stack: (array) ($data['tech_stack'] ?? []),
+            sort_order: (int) ($data['sort_order'] ?? 0),
+        );
+    }
 
     public function getLocalized(string $field, ?string $locale = null): string
     {
         $locale = $locale ?: app()->getLocale();
-        $value = $this->{$field} ?? [];
+        $value = (array) ($this->{$field} ?? []);
 
         return $value[$locale] ?? $value['en'] ?? '';
     }
@@ -94,15 +123,5 @@ class Product extends Model
     public function getLocalizedTechStackAttribute(): array
     {
         return $this->getLocalizedTechStack();
-    }
-
-    public function getRouteKeyName(): string
-    {
-        return 'slug';
-    }
-
-    public function leads(): HasMany
-    {
-        return $this->hasMany(Lead::class);
     }
 }
