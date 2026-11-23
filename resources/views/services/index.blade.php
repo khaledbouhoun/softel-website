@@ -7,7 +7,7 @@
     {{-- Services Header Banner --}}
     <section class="bg-gray-50 dark:bg-[#0e141b] border-b border-[#E2E8F0] dark:border-[#26313C] py-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <div class="max-w-3xl space-y-4">
+            <div class="max-w-3xl space-y-4" data-animate-children="fade-up" data-stagger="90">
                 <div class="inline-flex items-center gap-2 text-[#009EE0] font-bold text-xs uppercase tracking-wider">
                     <span class="w-6 h-0.5 bg-[#009EE0]"></span>
                     <span>{{ __('site.services_badge') }}</span>
@@ -25,7 +25,7 @@
     {{-- Services 2x2 Grid --}}
     <section class="py-20 bg-white dark:bg-[#0B0F14]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8" data-animate-children="fade-up" data-stagger="90">
                 @foreach ($services as $service)
                     @php
                         $iconSvg = match($service->slug) {
@@ -52,7 +52,7 @@
                         };
                     @endphp
 
-                    <div class="bg-white dark:bg-[#111820] rounded-2xl p-8 border border-[#E2E8F0] dark:border-[#26313C] shadow-sm hover:shadow-xl hover:border-[#009EE0] dark:hover:border-[#009EE0] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group">
+                    <div class="bg-white dark:bg-[#111820] rounded-2xl p-8 border border-[#E2E8F0] dark:border-[#26313C] shadow-sm mx-card flex flex-col justify-between group">
                         <div>
                             <div class="flex items-center justify-between mb-6">
                                 <div class="w-14 h-14 rounded-xl bg-sky-50 dark:bg-[#009EE0]/10 border border-[#009EE0]/20 flex items-center justify-center group-hover:bg-[#009EE0] group-hover:text-white transition-colors duration-300">

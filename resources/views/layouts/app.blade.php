@@ -168,6 +168,7 @@
       display: none !important;
     }
   </style>
+  @include('partials.motion-styles')
 </head>
 
 <body
@@ -200,6 +201,19 @@
     </div>
   </div>
 
+  @php
+    // Single source of truth for the desktop nav and the mobile drawer.
+    $navItems = [
+      ['href' => route('home', $currentLocale), 'label' => __('site.nav_home'), 'active' => request()->routeIs('home')],
+      ['href' => route('about', $currentLocale), 'label' => __('site.nav_about'), 'active' => request()->routeIs('about')],
+      ['href' => route('services.index', $currentLocale), 'label' => __('site.nav_services'), 'active' => request()->routeIs('services.*')],
+      ['href' => route('home', $currentLocale) . '#solutions', 'label' => __('site.nav_solutions'), 'active' => false],
+      ['href' => route('products.index', $currentLocale), 'label' => __('site.nav_products'), 'active' => request()->routeIs('products.*')],
+      ['href' => route('contact.create', $currentLocale), 'label' => __('site.nav_contact'), 'active' => request()->routeIs('contact.*')],
+      ['href' => route('portal.dashboard', $currentLocale), 'label' => __('site.portal_nav_area'), 'active' => request()->routeIs('portal.*')],
+    ];
+  @endphp
+
   {{-- Main Navbar --}}
   <header
     class="border-b border-[#E2E8F0] dark:border-[#26313C] sticky top-0 bg-white dark:bg-[#0B0F14] z-50 shadow-sm transition-colors">
@@ -224,34 +238,12 @@
 
       {{-- Desktop Navigation --}}
       <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-[#111111] dark:text-[#F8FAFC]">
-        <a href="{{ route('home', $currentLocale) }}"
-          class="transition-colors hover:text-[#009EE0] dark:hover:text-[#009EE0] {{ request()->routeIs('home') ? 'text-[#009EE0] dark:text-[#009EE0]' : 'text-[#111111] dark:text-[#F8FAFC]' }}">
-          {{ __('site.nav_home') }}
-        </a>
-        <a href="{{ route('about', $currentLocale) }}"
-          class="transition-colors hover:text-[#009EE0] dark:hover:text-[#009EE0] {{ request()->routeIs('about') ? 'text-[#009EE0] dark:text-[#009EE0]' : 'text-[#111111] dark:text-[#F8FAFC]' }}">
-          {{ __('site.nav_about') }}
-        </a>
-        <a href="{{ route('services.index', $currentLocale) }}"
-          class="transition-colors hover:text-[#009EE0] dark:hover:text-[#009EE0] {{ request()->routeIs('services.*') ? 'text-[#009EE0] dark:text-[#009EE0]' : 'text-[#111111] dark:text-[#F8FAFC]' }}">
-          {{ __('site.nav_services') }}
-        </a>
-        <a href="{{ route('home', $currentLocale) }}#solutions"
-          class="transition-colors hover:text-[#009EE0] dark:hover:text-[#009EE0] text-[#111111] dark:text-[#F8FAFC]">
-          {{ __('site.nav_solutions') }}
-        </a>
-        <a href="{{ route('products.index', $currentLocale) }}"
-          class="transition-colors hover:text-[#009EE0] dark:hover:text-[#009EE0] {{ request()->routeIs('products.*') ? 'text-[#009EE0] dark:text-[#009EE0]' : 'text-[#111111] dark:text-[#F8FAFC]' }}">
-          {{ __('site.nav_products') }}
-        </a>
-        <a href="{{ route('contact.create', $currentLocale) }}"
-          class="transition-colors hover:text-[#009EE0] dark:hover:text-[#009EE0] {{ request()->routeIs('contact.*') ? 'text-[#009EE0] dark:text-[#009EE0]' : 'text-[#111111] dark:text-[#F8FAFC]' }}">
-          {{ __('site.nav_contact') }}
-        </a>
-        <a href="{{ route('portal.dashboard', $currentLocale) }}"
-          class="transition-colors hover:text-[#009EE0] dark:hover:text-[#009EE0] {{ request()->routeIs('portal.*') ? 'text-[#009EE0] dark:text-[#009EE0]' : 'text-[#111111] dark:text-[#F8FAFC]' }}">
-          {{ __('site.portal_nav_area') }}
-        </a>
+        @foreach ($navItems as $item)
+          <a href="{{ $item['href'] }}" @if ($item['active']) aria-current="page" @endif
+            class="mx-nav-link transition-colors hover:text-[#009EE0] dark:hover:text-[#009EE0] {{ $item['active'] ? 'text-[#009EE0] dark:text-[#009EE0]' : 'text-[#111111] dark:text-[#F8FAFC]' }}">
+            {{ $item['label'] }}
+          </a>
+        @endforeach
       </nav>
 
       {{-- Right Actions: Language Selector, Theme Switcher & CTA --}}
@@ -290,7 +282,7 @@
 
         {{-- Contact CTA Button --}}
         <a href="{{ route('contact.create', $currentLocale) }}"
-          class="bg-[#009EE0] hover:bg-[#0088c2] text-white text-sm font-bold px-5 py-2.5 rounded-lg shadow-sm hover:shadow transition-all duration-200 flex items-center gap-2">
+          class="mx-btn bg-[#009EE0] hover:bg-[#0088c2] text-white text-sm font-bold px-5 py-2.5 rounded-lg shadow-sm hover:shadow transition-all duration-200 flex items-center gap-2">
           <span>{{ __('site.hero_cta_secondary') }}</span>
           <svg class="w-4 h-4 flip-rtl" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
@@ -333,7 +325,7 @@
         </button>
 
         {{-- Mobile Hamburger Button --}}
-        <button type="button" id="mobile-menu-button"
+        <button type="button" id="mobile-menu-button" aria-expanded="false" aria-controls="mobile-menu"
           class="p-2 text-[#111111] dark:text-[#F8FAFC] hover:text-[#009EE0] hover:bg-gray-100 dark:hover:bg-[#111820] rounded-lg focus:outline-none"
           aria-label="{{ __('site.ui_menu_toggle') }}">
           <svg id="menu-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -348,39 +340,17 @@
 
     {{-- Mobile Collapsible Drawer --}}
     <div id="mobile-menu"
-      class="hidden md:hidden border-t border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#0B0F14] px-6 py-5 shadow-lg animate-fadeIn">
+      class="hidden md:hidden border-t border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#0B0F14] px-6 py-5 shadow-lg">
       <nav class="flex flex-col space-y-4 text-base font-semibold text-[#111111] dark:text-[#F8FAFC]">
-        <a href="{{ route('home', $currentLocale) }}"
-          class="px-2 py-1.5 rounded-md hover:bg-sky-50 dark:hover:bg-[#111820] hover:text-[#009EE0] dark:hover:text-[#009EE0] {{ request()->routeIs('home') ? 'text-[#009EE0] dark:text-[#009EE0] bg-sky-50 dark:bg-[#009EE0]/10' : '' }}">
-          {{ __('site.nav_home') }}
-        </a>
-        <a href="{{ route('about', $currentLocale) }}"
-          class="px-2 py-1.5 rounded-md hover:bg-sky-50 dark:hover:bg-[#111820] hover:text-[#009EE0] dark:hover:text-[#009EE0] {{ request()->routeIs('about') ? 'text-[#009EE0] dark:text-[#009EE0] bg-sky-50 dark:bg-[#009EE0]/10' : '' }}">
-          {{ __('site.nav_about') }}
-        </a>
-        <a href="{{ route('services.index', $currentLocale) }}"
-          class="px-2 py-1.5 rounded-md hover:bg-sky-50 dark:hover:bg-[#111820] hover:text-[#009EE0] dark:hover:text-[#009EE0] {{ request()->routeIs('services.*') ? 'text-[#009EE0] dark:text-[#009EE0] bg-sky-50 dark:bg-[#009EE0]/10' : '' }}">
-          {{ __('site.nav_services') }}
-        </a>
-        <a href="{{ route('home', $currentLocale) }}#solutions"
-          class="px-2 py-1.5 rounded-md hover:bg-sky-50 dark:hover:bg-[#111820] hover:text-[#009EE0] dark:hover:text-[#009EE0]">
-          {{ __('site.nav_solutions') }}
-        </a>
-        <a href="{{ route('products.index', $currentLocale) }}"
-          class="px-2 py-1.5 rounded-md hover:bg-sky-50 dark:hover:bg-[#111820] hover:text-[#009EE0] dark:hover:text-[#009EE0] {{ request()->routeIs('products.*') ? 'text-[#009EE0] dark:text-[#009EE0] bg-sky-50 dark:bg-[#009EE0]/10' : '' }}">
-          {{ __('site.nav_products') }}
-        </a>
-        <a href="{{ route('contact.create', $currentLocale) }}"
-          class="px-2 py-1.5 rounded-md hover:bg-sky-50 dark:hover:bg-[#111820] hover:text-[#009EE0] dark:hover:text-[#009EE0] {{ request()->routeIs('contact.*') ? 'text-[#009EE0] dark:text-[#009EE0] bg-sky-50 dark:bg-[#009EE0]/10' : '' }}">
-          {{ __('site.nav_contact') }}
-        </a>
-        <a href="{{ route('portal.dashboard', $currentLocale) }}"
-          class="px-2 py-1.5 rounded-md hover:bg-sky-50 dark:hover:bg-[#111820] hover:text-[#009EE0] dark:hover:text-[#009EE0] {{ request()->routeIs('portal.*') ? 'text-[#009EE0] dark:text-[#009EE0] bg-sky-50 dark:bg-[#009EE0]/10' : '' }}">
-          {{ __('site.portal_nav_area') }}
-        </a>
+        @foreach ($navItems as $item)
+          <a href="{{ $item['href'] }}" @if ($item['active']) aria-current="page" @endif
+            class="mx-pill px-2 py-1.5 rounded-md hover:bg-sky-50 dark:hover:bg-[#111820] hover:text-[#009EE0] dark:hover:text-[#009EE0] {{ $item['active'] ? 'text-[#009EE0] dark:text-[#009EE0] bg-sky-50 dark:bg-[#009EE0]/10' : '' }}">
+            {{ $item['label'] }}
+          </a>
+        @endforeach
         <div class="pt-2 border-t border-[#E2E8F0] dark:border-[#26313C]">
           <a href="{{ route('contact.create', $currentLocale) }}"
-            class="w-full text-center block bg-[#009EE0] text-white font-bold py-2.5 rounded-lg hover:bg-[#0088c2] shadow transition">
+            class="mx-btn w-full text-center block bg-[#009EE0] text-white font-bold py-2.5 rounded-lg hover:bg-[#0088c2] shadow transition">
             {{ __('site.hero_cta_secondary') }}
           </a>
         </div>
@@ -395,7 +365,7 @@
 
   {{-- Footer --}}
   <footer class="bg-[#010101] text-gray-300 mt-24 border-t border-[#26313C]">
-    <div class="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+    <div class="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10" data-animate-children="fade-up" data-stagger="90">
       {{-- Brand Column --}}
       <div class="space-y-4">
         <a href="{{ route('home', $currentLocale) }}" class="inline-block">
@@ -491,7 +461,17 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            <span class="leading-relaxed">{{ __('site.contact_address_value') }}</span>
+            <div class="space-y-1">
+              <span class="leading-relaxed block">{{ __('site.contact_address_value') }}</span>
+              <a href="{{ __('site.contact_map_link') }}" target="_blank" rel="noopener noreferrer"
+                class="text-xs text-[#009EE0] hover:underline inline-flex items-center gap-1 font-semibold">
+                <span>{{ __('site.contact_view_maps') }}</span>
+                <svg class="w-3.5 h-3.5 flip-rtl" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
           </li>
           <li class="flex items-start gap-3">
             <svg class="w-5 h-5 text-[#009EE0] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor"
@@ -534,28 +514,36 @@
     </div>
   </footer>
 
-  {{-- Mobile Menu Toggle Script --}}
+  @include('partials.motion-script')
+
+  {{-- Mobile Menu Toggle Script (animated enter/leave via SoftelMotion, falls back to plain toggle) --}}
   <script>
     document.addEventListener('DOMContentLoaded', function () {
-      const menuBtn = document.getElementById('mobile-menu-button');
-      const mobileMenu = document.getElementById('mobile-menu');
-      const menuIcon = document.getElementById('menu-icon');
-      const closeIcon = document.getElementById('close-icon');
+      var menuBtn = document.getElementById('mobile-menu-button');
+      var mobileMenu = document.getElementById('mobile-menu');
+      var menuIcon = document.getElementById('menu-icon');
+      var closeIcon = document.getElementById('close-icon');
+      if (!menuBtn || !mobileMenu) { return; }
 
-      if (menuBtn && mobileMenu) {
-        menuBtn.addEventListener('click', function () {
-          const isHidden = mobileMenu.classList.contains('hidden');
-          if (isHidden) {
-            mobileMenu.classList.remove('hidden');
-            menuIcon.classList.add('hidden');
-            closeIcon.classList.remove('hidden');
-          } else {
-            mobileMenu.classList.add('hidden');
-            menuIcon.classList.remove('hidden');
-            closeIcon.classList.add('hidden');
-          }
-        });
+      var motion = window.SoftelMotion;
+
+      function setOpen(open) {
+        if (motion) {
+          open ? motion.showMenu(mobileMenu) : motion.hideMenu(mobileMenu);
+        } else {
+          mobileMenu.classList.toggle('hidden', !open);
+        }
+        menuIcon.classList.toggle('hidden', open);
+        closeIcon.classList.toggle('hidden', !open);
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       }
+
+      menuBtn.addEventListener('click', function () {
+        setOpen(menuBtn.getAttribute('aria-expanded') !== 'true');
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') { setOpen(false); menuBtn.focus(); }
+      });
     });
   </script>
 </body>

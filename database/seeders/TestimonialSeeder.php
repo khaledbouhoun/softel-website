@@ -25,7 +25,7 @@ class TestimonialSeeder extends Seeder
                 'author_role' => 'Directrice Générale, EURL MediTech Distribution',
                 'quote' => [
                     'fr' => 'Le module GESTCOM Importation nous a permis de maîtriser avec précision le calcul de nos coûts de revient en devises et nos frais de douane. L\'équipe d\'accompagnement de SOFTEL est d\'un professionnalisme exemplaire.',
-                    'ar' => 'مكنتنا وحدة جيستكوم للاستيراد من ضبط تكلفة الشراء بدقة متناهية وإدارة المصاريف الجمركية والعملات الأجنبية بسهولة. كما أن فريق المرافقة التقنية لشركة سوفتيل يتميز باحترافية عالية.',
+                    'ar' => 'مكنتنا وحدة جيستكوم للاستيراد من ضبط تكلفة الشراء بدقة متناهية وإدارة المصاريف الجمركية والعملات الأجنبية بسهولة. كما أن فريق المرافقة التقنية لشركة Softel يتميز باحترافية عالية.',
                     'en' => 'GESTCOM Importation allowed us to accurately manage multi-currency landed costs and customs duties. SOFTEL\'s implementation and support team has been exemplary in professionalism.',
                 ],
                 'sort_order' => 2,

@@ -40,7 +40,7 @@
                 <span>{{ __('site.service_back') }}</span>
             </a>
 
-            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6" data-animate="fade-up">
                 <div class="w-16 h-16 rounded-2xl bg-sky-50 dark:bg-[#009EE0]/10 border border-[#009EE0]/20 flex items-center justify-center flex-shrink-0">
                     {!! $iconSvg !!}
                 </div>
@@ -60,7 +60,7 @@
     <section class="py-16 bg-white dark:bg-[#0B0F14]">
         <div class="max-w-5xl mx-auto px-4 sm:px-6">
             <div class="grid lg:grid-cols-12 gap-12">
-                <div class="lg:col-span-8 space-y-6">
+                <div class="lg:col-span-8 space-y-6" data-animate="fade-up">
                     <div class="prose max-w-none text-[#334155] dark:text-[#CBD5E1] leading-relaxed text-base sm:text-lg">
                         <p class="text-[#111111] dark:text-[#F8FAFC] font-medium text-lg sm:text-xl border-s-4 border-[#009EE0] ps-4 py-1">
                             {{ $service->getLocalized('description') }}
@@ -93,14 +93,14 @@
                 </div>
 
                 {{-- Side Inquiry Card --}}
-                <div class="lg:col-span-4">
+                <div class="lg:col-span-4" data-animate="slide-in-end" data-delay="120">
                     <div class="p-6 rounded-2xl bg-gray-50 dark:bg-[#111820] border border-[#E2E8F0] dark:border-[#26313C] space-y-4">
                         <h4 class="font-bold text-[#111111] dark:text-[#F8FAFC] text-base">{{ __('site.service_request_title') }}</h4>
                         <p class="text-xs text-[#334155] dark:text-[#CBD5E1] leading-relaxed">
                             {{ __('site.service_request_desc') }}
                         </p>
                         <a href="{{ route('contact.create', $currentLocale) }}"
-                           class="w-full text-center block bg-[#009EE0] hover:bg-[#0088c2] text-white font-bold py-3 rounded-lg shadow transition">
+                           class="mx-btn w-full text-center block bg-[#009EE0] hover:bg-[#0088c2] text-white font-bold py-3 rounded-lg shadow transition">
                             {{ __('site.hero_cta_secondary') }}
                         </a>
                         <div class="pt-3 border-t border-[#E2E8F0] dark:border-[#26313C] text-xs text-[#475569] dark:text-[#CBD5E1] space-y-1">

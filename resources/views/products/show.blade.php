@@ -35,7 +35,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 xl:gap-16 items-start">
 
         {{-- LEFT : Product Image --}}
-        <div class="relative rounded-2xl overflow-hidden border border-[#E2E8F0] dark:border-[#26313C]
+        <div data-animate="slide-in" class="relative rounded-2xl overflow-hidden border border-[#E2E8F0] dark:border-[#26313C]
           bg-gradient-to-br from-sky-50/50 via-white to-gray-50/30
           dark:from-[#0B0F14] dark:via-[#111820] dark:to-[#0B0F14]
           shadow-sm min-h-[360px] lg:min-h-[520px]
@@ -63,7 +63,7 @@
 
 
         {{-- RIGHT : Product Information --}}
-        <div class="flex flex-col justify-center">
+        <div class="flex flex-col justify-center" data-animate="slide-in-end" data-delay="100">
 
           {{-- Title --}}
           <div class="mb-5">
@@ -138,15 +138,15 @@
           {{-- Portal request CTAs (sign-in required; selection is kept through sign-in/sign-up) --}}
           <div class="mb-4 flex flex-col sm:flex-row flex-wrap gap-3">
             <a href="{{ route('portal.request.create', ['locale' => $currentLocale, 'product' => $product->slug, 'type' => 'demo']) }}"
-              class="inline-flex items-center justify-center bg-[#009EE0] hover:bg-[#0088c2] text-white font-bold px-5 py-3 rounded-xl text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#009EE0] focus:ring-offset-2">
+              class="mx-btn inline-flex items-center justify-center bg-[#009EE0] hover:bg-[#0088c2] text-white font-bold px-5 py-3 rounded-xl text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#009EE0] focus:ring-offset-2">
               {{ __('site.portal_cta_demo') }}
             </a>
             <a href="{{ route('portal.request.create', ['locale' => $currentLocale, 'product' => $product->slug, 'type' => 'quotation']) }}"
-              class="inline-flex items-center justify-center border border-[#009EE0] text-[#009EE0] hover:bg-[#009EE0] hover:text-white font-bold px-5 py-3 rounded-xl text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#009EE0] focus:ring-offset-2">
+              class="mx-btn inline-flex items-center justify-center border border-[#009EE0] text-[#009EE0] hover:bg-[#009EE0] hover:text-white font-bold px-5 py-3 rounded-xl text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#009EE0] focus:ring-offset-2">
               {{ __('site.portal_cta_quotation') }}
             </a>
             <a href="{{ route('portal.request.create', ['locale' => $currentLocale, 'product' => $product->slug, 'type' => 'trial']) }}"
-              class="inline-flex items-center justify-center border border-[#CBD5E1] dark:border-[#26313C] text-[#111111] dark:text-[#F8FAFC] hover:border-[#009EE0] hover:text-[#009EE0] font-bold px-5 py-3 rounded-xl text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#009EE0] focus:ring-offset-2">
+              class="mx-btn inline-flex items-center justify-center border border-[#CBD5E1] dark:border-[#26313C] text-[#111111] dark:text-[#F8FAFC] hover:border-[#009EE0] hover:text-[#009EE0] font-bold px-5 py-3 rounded-xl text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#009EE0] focus:ring-offset-2">
               {{ __('site.portal_cta_trial') }}
             </a>
           </div>

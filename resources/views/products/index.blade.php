@@ -7,7 +7,7 @@
     {{-- Products Header Banner --}}
     <section class="bg-gray-50 dark:bg-[#0e141b] border-b border-[#E2E8F0] dark:border-[#26313C] py-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <div class="max-w-3xl space-y-4">
+            <div class="max-w-3xl space-y-4" data-animate-children="fade-up" data-stagger="90">
                 <div class="inline-flex items-center gap-2 text-[#009EE0] font-bold text-xs uppercase tracking-wider">
                     <span class="w-6 h-0.5 bg-[#009EE0]"></span>
                     <span>{{ __('site.products_badge') }}</span>
@@ -26,9 +26,9 @@
     <section class="py-20 bg-white dark:bg-[#0B0F14]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
             @if ($products->isNotEmpty())
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" data-animate-children="fade-up" data-stagger="70">
                     @foreach ($products as $product)
-                        <div class="group rounded-2xl overflow-hidden border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] hover:shadow-xl hover:border-[#009EE0] dark:hover:border-[#009EE0] transition-all duration-300 flex flex-col">
+                        <div class="group rounded-2xl overflow-hidden border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] mx-card flex flex-col">
                             {{-- Product Image Container with Safe Fallback --}}
                             <div class="relative h-64 sm:h-72 p-6 bg-gradient-to-b from-sky-50/50 via-white to-gray-50/30 dark:from-[#0B0F14] dark:to-[#111820] border-b border-[#E2E8F0] dark:border-[#26313C] flex items-center justify-center overflow-hidden">
                                 <div class="absolute top-4 start-4 flex items-center gap-2 z-10">
@@ -88,7 +88,7 @@
                 </div>
             @else
                 {{-- Corporate Empty State --}}
-                <div class="max-w-4xl mx-auto rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-8 sm:p-12 shadow-sm space-y-8">
+                <div data-animate="fade-up" class="max-w-4xl mx-auto rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-8 sm:p-12 shadow-sm space-y-8">
                     <div class="text-center space-y-3">
                         <div class="w-16 h-16 rounded-2xl bg-sky-50 dark:bg-[#009EE0]/10 border border-[#009EE0]/20 flex items-center justify-center mx-auto text-[#009EE0]">
                             <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -105,7 +105,7 @@
 
                     <div class="text-center pt-4">
                         <a href="{{ route('contact.create', $currentLocale) }}"
-                           class="inline-block bg-[#009EE0] hover:bg-[#0088c2] text-white font-bold px-8 py-3.5 rounded-lg shadow transition">
+                           class="mx-btn inline-block bg-[#009EE0] hover:bg-[#0088c2] text-white font-bold px-8 py-3.5 rounded-lg shadow transition">
                             {{ __('site.products_empty_cta') }}
                         </a>
                     </div>

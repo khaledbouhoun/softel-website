@@ -46,7 +46,7 @@ class ServiceSeeder extends Seeder
                 'description' => [
                     'en' => 'We help organizations identify their digital needs and implement effective IT solutions for their daily operations. SOFTEL combines technical expertise with practical experience to help clients make the most of their digital tools.',
                     'fr' => 'Nous aidons les organisations à identifier leurs besoins numériques et à mettre en œuvre des solutions informatiques efficaces pour leurs opérations quotidiennes. SOFTEL combine expertise technique et expérience pratique pour aider ses clients à tirer le meilleur parti de leurs outils numériques.',
-                    'ar' => 'نساعد المؤسسات على تحديد احتياجاتها الرقمية وتطبيق حلول تكنولوجيا معلومات فعالة لعملياتها اليومية. تجمع سوفتيل بين الكفاءة التقنية والخبرة الميدانية العملية لتمكين العملاء من الاستفادة القصوى من أدواتهم الرقمية.',
+                    'ar' => 'نساعد المؤسسات على تحديد احتياجاتها الرقمية وتطبيق حلول تكنولوجيا معلومات فعالة لعملياتها اليومية. تجمع Softel بين الكفاءة التقنية والخبرة الميدانية العملية لتمكين العملاء من الاستفادة القصوى من أدواتهم الرقمية.',
                 ],
                 'sort_order' => 2,
             ],
