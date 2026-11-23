@@ -2,6 +2,7 @@
 
 use App\Exceptions\CrmApiException;
 use App\Http\Middleware\PortalAuthenticate;
+use App\Http\Middleware\PortalCustomerOnly;
 use App\Http\Middleware\SetLocale;
 use App\Services\PortalSession;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -26,7 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'set.locale' => SetLocale::class,
             'portal.auth' => PortalAuthenticate::class,
-            'portal.customer' => \App\Http\Middleware\PortalCustomerOnly::class,
+            'portal.customer' => PortalCustomerOnly::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

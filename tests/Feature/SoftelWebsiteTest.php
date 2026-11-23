@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Models\Product;
 use App\Models\Service;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class SoftelWebsiteTest extends TestCase
@@ -66,7 +68,7 @@ class SoftelWebsiteTest extends TestCase
     {
         Http::fake(function (Request $request) {
             if ($this->crmDown) {
-                throw new \Illuminate\Http\Client\ConnectionException('down');
+                throw new ConnectionException('down');
             }
 
             if (! str_contains($request->url(), '/api/public/v1/products')) {
@@ -220,7 +222,7 @@ class SoftelWebsiteTest extends TestCase
 
     public function test_products_come_from_the_crm_public_api_not_the_local_database(): void
     {
-        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasTable('products'), 'The local products table must be gone');
+        $this->assertFalse(Schema::hasTable('products'), 'The local products table must be gone');
 
         $this->get('/en/products')->assertOk()->assertSee('GESTCOM — Commercial Management');
         Http::assertSent(fn (Request $r) => $r->url() === 'http://crm.test/api/public/v1/products' && ! $r->hasHeader('Authorization') && ! $r->hasHeader('X-Portal-Key'));

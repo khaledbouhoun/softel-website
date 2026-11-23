@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Product;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -86,7 +87,7 @@ class CrmPublicClient
             $data = $response->json('data');
 
             return is_array($data) ? $data : null;
-        } catch (RequestException|\Illuminate\Http\Client\ConnectionException $e) {
+        } catch (RequestException|ConnectionException $e) {
             Log::warning('crm.public_unavailable', ['path' => $path, 'error' => $e->getMessage()]);
 
             return null;

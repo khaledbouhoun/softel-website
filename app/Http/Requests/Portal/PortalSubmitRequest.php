@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Portal;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Validator;
 
 class PortalSubmitRequest extends FormRequest
 {

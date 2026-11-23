@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -251,7 +253,7 @@ class PortalBillingTest extends TestCase
         $this->withSession($this->signedIn())->get('/en/dash/does-not-exist')
             ->assertNotFound()->assertSee('Page not found')->assertSee('Back to dashboard');
 
-        Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('down'));
+        Http::fake(fn () => throw new ConnectionException('down'));
         $this->withSession($this->signedIn())->get('/ar/dash')->assertStatus(503)
             ->assertSee('dir="rtl"', false)->assertSee('Alexandria', false);
     }
@@ -275,7 +277,7 @@ class PortalBillingTest extends TestCase
 
         $this->withSession($this->signedIn())->post('/en/dash/support', [
             'intervention_type_id' => 3, 'product_id' => 1, 'title' => 'Crash', 'description' => 'It crashes.',
-            'file' => \Illuminate\Http\UploadedFile::fake()->create('shot.png', 10, 'image/png'),
+            'file' => UploadedFile::fake()->create('shot.png', 10, 'image/png'),
         ])->assertRedirect(route('portal.interventions.show', ['locale' => 'en', 'id' => 5]));
 
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/interventions/5/attachments') && $r->isMultipart());
@@ -286,7 +288,7 @@ class PortalBillingTest extends TestCase
         Http::fake([self::BASE.'interventions/5/messages' => Http::response(['success' => true, 'message' => 'OK', 'meta' => null, 'data' => ['id' => 5]])]);
 
         $this->withSession($this->signedIn())->post('/en/dash/support/5/messages', [
-            'file' => \Illuminate\Http\UploadedFile::fake()->create('log.pdf', 10, 'application/pdf'),
+            'file' => UploadedFile::fake()->create('log.pdf', 10, 'application/pdf'),
         ])->assertRedirect(route('portal.interventions.show', ['locale' => 'en', 'id' => 5]));
 
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/interventions/5/messages') && $r->isMultipart());

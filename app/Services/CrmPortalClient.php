@@ -10,6 +10,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Psr\Http\Message\StreamInterface;
 
 /**
  * Thin server-side wrapper around the CRM customer portal API (CRM docs/PORTAL_AND_WORKFLOWS.md, section 4).
@@ -89,7 +90,7 @@ class CrmPortalClient
     /**
      * Large binary (release installers): the body is handed back as a stream and never loaded into memory.
      *
-     * @return array{status: int, headers: array<string, string>, body: \Psr\Http\Message\StreamInterface}
+     * @return array{status: int, headers: array<string, string>, body: StreamInterface}
      */
     public function stream(string $path): array
     {
@@ -139,7 +140,7 @@ class CrmPortalClient
     }
 
     /**
-     * @return array<string, mixed>  ['verified' => true] or ['already_verified' => true]; throws CrmApiException on a bad code
+     * @return array<string, mixed> ['verified' => true] or ['already_verified' => true]; throws CrmApiException on a bad code
      */
     public function verifyEmail(string $email, string $code): array
     {
@@ -147,7 +148,7 @@ class CrmPortalClient
     }
 
     /**
-     * @return array<string, mixed>  ['verification_code' => ?string] (null when nothing needs sending)
+     * @return array<string, mixed> ['verification_code' => ?string] (null when nothing needs sending)
      */
     public function resendVerification(string $email): array
     {

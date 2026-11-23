@@ -103,19 +103,19 @@ Route::prefix('{locale}')
                 Route::get('/downloads/{id}', fn (string $locale, int $id) => redirect()->route('portal.releases.download', ['locale' => $locale, 'id' => $id], 301))->whereNumber('id');
 
                 Route::middleware('portal.customer')->group(function () {
-                Route::get('/billing', [BillingController::class, 'index'])->name('portal.billing.index');
-                Route::post('/billing/renew', [BillingController::class, 'requestRenewal'])->middleware('throttle:6,1')->name('portal.billing.renew');
-                Route::get('/billing/invoices/{id}', [BillingController::class, 'invoice'])->whereNumber('id')->name('portal.billing.invoice');
+                    Route::get('/billing', [BillingController::class, 'index'])->name('portal.billing.index');
+                    Route::post('/billing/renew', [BillingController::class, 'requestRenewal'])->middleware('throttle:6,1')->name('portal.billing.renew');
+                    Route::get('/billing/invoices/{id}', [BillingController::class, 'invoice'])->whereNumber('id')->name('portal.billing.invoice');
 
-                Route::get('/support', [InterventionController::class, 'index'])->name('portal.interventions.index');
-                Route::get('/support/new', [InterventionController::class, 'create'])->name('portal.interventions.create');
-                Route::post('/support', [InterventionController::class, 'store'])->name('portal.interventions.store');
-                Route::get('/support/{id}', [InterventionController::class, 'show'])->whereNumber('id')->name('portal.interventions.show');
-                Route::post('/support/{id}/messages', [InterventionController::class, 'message'])->whereNumber('id')->name('portal.interventions.message');
-                Route::post('/support/{id}/transition', [InterventionController::class, 'transition'])->whereNumber('id')->name('portal.interventions.transition');
-                Route::post('/support/{id}/attachments', [InterventionController::class, 'attach'])->whereNumber('id')->name('portal.interventions.attach');
-                Route::get('/support/{id}/attachments/{attachmentId}', [InterventionController::class, 'download'])->whereNumber(['id', 'attachmentId'])->name('portal.interventions.download');
-                Route::get('/support/{id}/attachments/{attachmentId}/preview', [InterventionController::class, 'preview'])->whereNumber(['id', 'attachmentId'])->name('portal.interventions.preview');
+                    Route::get('/support', [InterventionController::class, 'index'])->name('portal.interventions.index');
+                    Route::get('/support/new', [InterventionController::class, 'create'])->name('portal.interventions.create');
+                    Route::post('/support', [InterventionController::class, 'store'])->name('portal.interventions.store');
+                    Route::get('/support/{id}', [InterventionController::class, 'show'])->whereNumber('id')->name('portal.interventions.show');
+                    Route::post('/support/{id}/messages', [InterventionController::class, 'message'])->whereNumber('id')->name('portal.interventions.message');
+                    Route::post('/support/{id}/transition', [InterventionController::class, 'transition'])->whereNumber('id')->name('portal.interventions.transition');
+                    Route::post('/support/{id}/attachments', [InterventionController::class, 'attach'])->whereNumber('id')->name('portal.interventions.attach');
+                    Route::get('/support/{id}/attachments/{attachmentId}', [InterventionController::class, 'download'])->whereNumber(['id', 'attachmentId'])->name('portal.interventions.download');
+                    Route::get('/support/{id}/attachments/{attachmentId}/preview', [InterventionController::class, 'preview'])->whereNumber(['id', 'attachmentId'])->name('portal.interventions.preview');
                 });
             });
         });
