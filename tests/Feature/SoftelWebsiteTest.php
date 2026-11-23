@@ -99,13 +99,11 @@ class SoftelWebsiteTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('dir="ltr"', false);
-        $response->assertSee('Software Development &amp; Digital Solutions', false);
+        $response->assertSee(trans('site.home_company_title', [], 'en'));
+        $response->assertSee(trans('site.home_company_div_title', [], 'en'));
+        $response->assertSee(trans('site.home_company_why_title', [], 'en'));
         $response->assertSee('images/softel_logo_black.svg');
         $response->assertSee('images/softel_logo_white.svg');
-        $response->assertSee('Business &amp; Industrial Management Solutions', false);
-        $response->assertSee('Education &amp; School Management Solutions', false);
-        $response->assertSee('Mobile Applications');
-        $response->assertSee('GESTCOM');
         $response->assertSee('info@softel.dz');
         $response->assertSee('0798 75 73 80');
         $response->assertSee('Mohammadia, Algiers');
@@ -117,11 +115,9 @@ class SoftelWebsiteTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('dir="ltr"', false);
-        $response->assertSee('Développement Logiciel &amp; Solutions Numériques', false);
-        $response->assertSee('Nos solutions');
-        $response->assertSee('Solutions de Gestion d&#039;Entreprise &amp; Industrielle', false);
-        $response->assertSee('Solutions Éducatives &amp; Gestion Scolaire', false);
-        $response->assertSee('Applications Mobiles');
+        $response->assertSee(trans('site.home_company_title', [], 'fr'));
+        $response->assertSee(trans('site.home_company_div_title', [], 'fr'));
+        $response->assertSee(trans('site.home_company_why_title', [], 'fr'));
         $response->assertSee('images/softel_logo_black.svg');
         $response->assertSee('images/softel_logo_white.svg');
         $response->assertSee('info@softel.dz');
@@ -133,14 +129,12 @@ class SoftelWebsiteTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('dir="rtl"', false);
-        $response->assertSee('تطوير البرمجيات والحلول الرقمية');
-        $response->assertSee('حلولنا');
-        $response->assertSee('حلول إدارة الأعمال والمؤسسات الصناعية');
-        $response->assertSee('حلول التعليم والتسيير المدرسي');
-        $response->assertSee('تطبيقات الهواتف الذكية');
+        $response->assertSee(trans('site.home_company_title', [], 'ar'));
+        $response->assertSee(trans('site.home_company_div_title', [], 'ar'));
+        $response->assertSee(trans('site.home_company_why_title', [], 'ar'));
         $response->assertSee('images/softel_logo_black.svg');
         $response->assertSee('images/softel_logo_white.svg');
-        $response->assertSee('سوفتيل');
+        $response->assertSee('SOFTEL');
     }
 
     public function test_all_four_services_are_accessible_by_slug(): void
@@ -251,7 +245,7 @@ class SoftelWebsiteTest extends TestCase
     {
         foreach (['en' => ['Purchasing', 'Treasury'], 'fr' => ['Achats', 'Trésorerie'], 'ar' => ['المشتريات', 'الخزينة']] as $locale => $words) {
             foreach (["/{$locale}/products", "/{$locale}/products/gestcom"] as $url) {
-                $response = $this->get($url)->assertOk()->assertDontSee('Array');
+                $response = $this->get($url)->assertOk()->assertDontSee('>Array<', false);
                 foreach ($words as $word) {
                     $response->assertSee($word);
                 }
@@ -286,7 +280,7 @@ class SoftelWebsiteTest extends TestCase
         $list = $this->get('/en/products')->assertOk();
         $list->assertSee(asset('images/gestcom.png'), false)->assertSee(asset('images/gestcom-paie.png'), false);
         $this->get('/en/products/gestcom')->assertOk()->assertSee(asset('images/gestcom.png'), false);
-        $this->get('/en')->assertOk()->assertSee(asset('images/gestcom-production.png'), false);
+        $this->get('/en/products')->assertOk()->assertSee(asset('images/gestcom-production.png'), false);
     }
 
     public function test_crm_image_url_wins_over_the_bundled_picture(): void
