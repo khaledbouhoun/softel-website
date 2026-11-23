@@ -8,7 +8,7 @@
 @section('heading', __('site.portal_type_'.($req['type'] ?? 'demo')).' - '.($req['product']['name'] ?? ''))
 
 @section('portal')
-  <div class="max-w-3xl space-y-5">
+  <div class="max-w-3xl space-y-5" data-animate-children="fade-up" data-stagger="70">
     <div class="flex flex-wrap items-center gap-3">
       <x-status-badge :tone="\App\Support\PortalState::tone($state)" :label="__('site.portal_state_'.$state)" />
       <span class="text-sm text-[#64748B] dark:text-[#94A3B8]">#{{ $req['id'] }} · {{ \App\Support\PortalFormat::dateTime($req['created_at'] ?? null) }}</span>

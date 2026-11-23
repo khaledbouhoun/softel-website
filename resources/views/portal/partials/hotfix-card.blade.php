@@ -8,5 +8,5 @@
     <p class="truncate text-sm text-emerald-900 dark:text-emerald-100" dir="auto" title="{{ $a['name'] ?? '' }}">{{ $a['name'] ?? '' }} <span class="text-xs opacity-80" dir="ltr">· {{ \App\Support\PortalFormat::fileSize($a['size'] ?? 0) }}</span></p>
     <p class="text-xs text-emerald-700 dark:text-emerald-300">{{ __('site.portal_hotfix_hint') }}</p>
   </div>
-  <a href="{{ route('portal.interventions.download', $params) }}" class="rounded-lg bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-sm font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">{{ __('site.portal_download') }}</a>
+  <a href="{{ route('portal.interventions.download', $params) }}" class="mx-btn mx-btn-green rounded-lg bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-sm font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">{{ __('site.portal_download') }}</a>
 </div>

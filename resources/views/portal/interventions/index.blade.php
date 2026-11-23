@@ -2,9 +2,9 @@
 @section('heading', __('site.portal_nav_support'))
 @section('portal')
   <div class="mb-5"><x-button :href="route('portal.interventions.create', $currentLocale)">{{ __('site.portal_new_intervention') }}</x-button></div>
-  <div class="grid gap-4 md:grid-cols-2">
+  <div class="grid gap-4 md:grid-cols-2" data-animate-children="fade-up" data-stagger="70">
     @forelse ($items as $item)
-      <article class="rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5">
+      <article class="mx-card rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 class="font-bold">{{ $item['title'] }}</h2>

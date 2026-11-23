@@ -36,15 +36,15 @@
     @endif
 
     {{-- A. Subscription status --}}
-    <div class="grid gap-4 md:grid-cols-2">
-      <div class="{{ $cardClass }}">
+    <div class="grid gap-4 md:grid-cols-2" data-animate-children="fade-up" data-stagger="80">
+      <div class="{{ $cardClass }} mx-card">
         <p class="text-sm text-[#64748B] dark:text-[#94A3B8]">{{ __('site.portal_billing_license_card') }}</p>
         <p class="mt-2 flex items-center gap-2 text-lg font-extrabold">
           <span class="text-[#10B981]" aria-hidden="true">✅</span> {{ __('site.portal_lifetime_license') }}
         </p>
       </div>
 
-      <div class="{{ $cardClass }}">
+      <div class="{{ $cardClass }} mx-card">
         <div class="flex items-start justify-between gap-3">
           <p class="text-sm text-[#64748B] dark:text-[#94A3B8]">{{ __('site.portal_billing_plan_card') }}</p>
           @if ($status === 'expired')
@@ -61,7 +61,7 @@
           <p class="mt-2 text-lg font-extrabold">{{ __('site.portal_billing_expires_on', ['date' => PortalFormat::date($sub['expires_at'])]) }}</p>
         @endif
         <div class="mt-4">
-          <button type="button" @click="renew = true" class="bg-[#009EE0] hover:bg-[#0082BA] text-white font-semibold rounded-lg px-4 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009EE0] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0F172A]">
+          <button type="button" @click="renew = true" class="mx-btn bg-[#009EE0] hover:bg-[#0082BA] text-white font-semibold rounded-lg px-4 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009EE0] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0F172A]">
             {{ __('site.portal_renew_maintenance') }}
           </button>
         </div>
@@ -69,9 +69,19 @@
     </div>
 
     {{-- B. Renewal modal --}}
-    <div x-cloak x-show="renew" x-transition.opacity class="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="renew-title">
-      <div class="absolute inset-0 bg-slate-900/60" @click="renew = false" aria-hidden="true"></div>
-      <form method="POST" action="{{ route('portal.billing.renew', $currentLocale) }}" class="relative w-full max-w-md rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-6 shadow-xl">
+    {{-- Outer wrapper only toggles display; Alpine waits for the backdrop/panel leave transitions before hiding it. --}}
+    <div x-cloak x-show="renew" class="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="renew-title">
+      <div x-show="renew" class="absolute inset-0 bg-slate-900/60" @click="renew = false" aria-hidden="true"
+        x-transition:enter="transition-opacity duration-200 ease-out motion-reduce:transition-none"
+        x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+        x-transition:leave="transition-opacity duration-150 ease-in motion-reduce:transition-none"
+        x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"></div>
+      <form x-show="renew" method="POST" action="{{ route('portal.billing.renew', $currentLocale) }}"
+        x-transition:enter="transition-all duration-200 ease-out transform motion-reduce:transition-none"
+        x-transition:enter-start="opacity-0 scale-95 motion-reduce:scale-100" x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="transition-all duration-150 ease-in transform motion-reduce:transition-none"
+        x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95 motion-reduce:scale-100"
+        class="relative w-full max-w-md rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-6 shadow-xl">
         @csrf
         <h2 id="renew-title" class="text-lg font-extrabold">{{ __('site.portal_billing_modal_title') }}</h2>
         <p class="mt-2 text-sm text-[#64748B] dark:text-[#94A3B8]">{{ __('site.portal_billing_modal_included') }}</p>
@@ -113,7 +123,7 @@
     </div>
 
     {{-- C. Invoices & receipts --}}
-    <div class="mt-8">
+    <div class="mt-8" data-animate="fade-up">
       <h2 class="text-lg font-extrabold">{{ __('site.portal_billing_invoices') }}</h2>
       @if (count($invoices) === 0)
         <x-empty-state :title="__('site.portal_billing_no_documents')" class="mt-3" />

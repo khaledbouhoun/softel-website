@@ -2,7 +2,7 @@
   $state = \App\Support\PortalState::forRequest($req);
   $appt = $req['appointment'] ?? null;
 @endphp
-<article class="rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5">
+<article class="mx-card rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5">
   <div class="flex flex-wrap items-start justify-between gap-3">
     <div>
       <h2 class="font-bold text-[#111111] dark:text-[#F8FAFC]">{{ __('site.portal_type_'.($req['type'] ?? 'demo')) }} - {{ $req['product']['name'] ?? '' }}</h2>

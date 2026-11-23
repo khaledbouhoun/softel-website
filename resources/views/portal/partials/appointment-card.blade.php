@@ -6,7 +6,7 @@
   $link = \App\Support\PortalFormat::safeUrl($appt['meeting_url'] ?? null);
   $resource = \App\Support\PortalFormat::safeUrl($appt['resource_url'] ?? null);
 @endphp
-<article class="rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5">
+<article class="mx-card rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5">
   <div class="flex flex-wrap items-start justify-between gap-3">
     <div>
       <h3 class="font-bold text-[#111111] dark:text-[#F8FAFC]">{{ $appt['title'] ?? ($appt['type']['name'] ?? '') }}</h3>

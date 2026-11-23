@@ -1,7 +1,7 @@
 @extends('portal.layout')
 @section('heading', __('site.portal_nav_trials'))
 @section('portal')
-  <div class="grid gap-4 md:grid-cols-2">
+  <div class="grid gap-4 md:grid-cols-2" data-animate-children="fade-up" data-stagger="70">
     @forelse ($trials as $trial)
       @include('portal.partials.trial-card', ['trial' => $trial])
     @empty

@@ -1,5 +1,5 @@
 @php $trialUrl = \App\Support\PortalFormat::safeUrl($trial['url'] ?? null); @endphp
-<article class="rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5">
+<article class="mx-card rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5">
   <div class="flex flex-wrap items-start justify-between gap-3">
     <h3 class="font-bold">{{ $trial['product']['name'] ?? '' }}</h3>
     <x-status-badge :tone="\App\Support\PortalState::tone($trial['state'] ?? '')" :label="__('site.portal_trial_'.($trial['state'] ?? 'upcoming'))" />

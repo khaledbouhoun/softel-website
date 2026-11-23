@@ -28,7 +28,7 @@
 
   <form method="POST" action="{{ route('portal.request.store', $currentLocale) }}" class="grid gap-8 lg:grid-cols-3" novalidate id="request-form">
     @csrf
-    <div class="lg:col-span-2 space-y-6">
+    <div class="lg:col-span-2 space-y-6" data-animate-children="fade-up" data-stagger="70">
       {{-- 1. What do you want? --}}
       <fieldset class="rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5 sm:p-6">
         <legend class="px-1 text-base font-extrabold text-[#111111] dark:text-[#F8FAFC]">{{ __('site.portal_request_type') }}</legend>

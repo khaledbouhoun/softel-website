@@ -9,7 +9,7 @@
 
 @section('portal')
   <div class="grid gap-8 lg:grid-cols-3">
-    <div class="lg:col-span-2 space-y-5">
+    <div class="lg:col-span-2 space-y-5" data-animate-children="fade-up" data-stagger="70">
       <div class="flex flex-wrap items-center gap-3">
         <x-status-badge :tone="! empty($item['status']['is_closed']) ? 'success' : (! empty($item['status']['awaits_customer']) ? 'warning' : 'neutral')" :label="$item['status']['label'] ?? ''" />
         <span class="text-sm text-[#64748B] dark:text-[#94A3B8]">{{ $item['reference'] ?? '' }} · {{ $item['type']['name'] ?? '' }}@if (! empty($item['product']['name'])) · {{ $item['product']['name'] }}@endif</span>
@@ -99,7 +99,7 @@
       </section>
     </div>
 
-    <aside class="space-y-5">
+    <aside class="space-y-5" data-animate-children="fade-up" data-stagger="90">
       <section class="rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5" aria-labelledby="files-title">
         <h2 id="files-title" class="text-base font-extrabold">{{ __('site.portal_files') }}</h2>
         <div class="mt-3 space-y-2">

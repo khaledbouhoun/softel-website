@@ -10,7 +10,7 @@
 @section('portal')
   <div class="grid gap-8 lg:grid-cols-3">
     {{-- Identity card --}}
-    <aside class="space-y-5">
+    <aside class="space-y-5" data-animate-children="fade-up" data-stagger="90">
       <div class="rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-6 text-center">
         <x-avatar :name="$account['name'] ?? ''" :url="$account['avatar_url'] ?? null" size="h-24 w-24 text-2xl" class="mx-auto" />
         <p class="mt-4 text-lg font-extrabold text-[#111111] dark:text-[#F8FAFC]">{{ $account['name'] ?? '' }}</p>
@@ -31,7 +31,7 @@
       </dl>
     </aside>
 
-    <div class="lg:col-span-2 space-y-8">
+    <div class="lg:col-span-2 space-y-8" data-animate-children="fade-up" data-stagger="90">
       {{-- Details editor --}}
       <form method="POST" action="{{ route('portal.profile.update', $currentLocale) }}" class="space-y-5 rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5 sm:p-6" novalidate id="profile-form">
         @csrf

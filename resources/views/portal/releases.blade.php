@@ -1,7 +1,7 @@
 @extends('portal.layout')
 @section('heading', __('site.portal_nav_releases'))
 @section('portal')
-  <div class="space-y-5 max-w-4xl">
+  <div class="space-y-5 max-w-4xl" data-animate-children="fade-up" data-stagger="60">
     @if ($maintenanceExpired ?? false)
       <x-alert type="warning">
         {{ __('site.portal_maintenance_expired_downloads') }}
@@ -31,7 +31,7 @@
         $locked = (bool) ($r['maintenance_required'] ?? false);
         $changelog = trim((string) ($r['changelog'] ?? ''));
       @endphp
-      <article class="rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5">
+      <article class="mx-card rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="inline-flex items-center rounded-full bg-[#009EE0]/10 px-3 py-1 text-sm font-extrabold text-[#009EE0]" dir="ltr">v{{ ltrim((string) $r['version_number'], 'vV') }}</span>
@@ -41,7 +41,7 @@
         </div>
 
         @if ($changelog !== '')
-          <details class="mt-3 group" @if ($loop->first) open @endif>
+          <details class="mx-details mt-3 group" @if ($loop->first) open @endif>
             <summary class="cursor-pointer select-none text-xs font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] hover:text-[#009EE0]">{{ __('site.portal_changelog') }}</summary>
             <p class="mt-2 text-sm whitespace-pre-line text-[#334155] dark:text-[#CBD5E1]" dir="auto">{{ $changelog }}</p>
           </details>
@@ -56,7 +56,7 @@
           @else
             @if ($installer)
               <a href="{{ route('portal.releases.download', ['locale' => $currentLocale, 'id' => $r['id']]) }}"
-                 class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-sm font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0F172A]">
+                 class="mx-btn mx-btn-green inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-sm font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0F172A]">
                 {{ __('site.portal_download_installer') }}
                 <span class="text-xs font-normal opacity-90" dir="ltr">{{ $installer['name'] ?? '' }} · {{ \App\Support\PortalFormat::fileSize($installer['size'] ?? 0) }}</span>
               </a>

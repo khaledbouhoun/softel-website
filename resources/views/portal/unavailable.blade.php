@@ -48,6 +48,7 @@
     html.dark .theme-sun-icon { display: block; }
     html.dark .theme-moon-icon { display: none; }
   </style>
+  @include('partials.motion-styles')
 </head>
 <body class="min-h-screen bg-[#F1F5F9] dark:bg-[#0B1118] text-[#111111] dark:text-[#F8FAFC] antialiased">
   <button type="button" onclick="toggleTheme()" aria-label="{{ __('site.ui_toggle_theme') }}"
@@ -61,7 +62,7 @@
       <img src="{{ asset('images/softel_logo_black.svg') }}" data-light="{{ asset('images/softel_logo_black.svg') }}" data-dark="{{ asset('images/softel_logo_white.svg') }}" alt="SOFTEL" class="mx-auto h-9 w-auto dark:hidden">
       <img src="{{ asset('images/softel_logo_white.svg') }}" alt="" class="mx-auto h-9 w-auto hidden dark:block" aria-hidden="true">
 
-      <div class="mt-8 rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-8 shadow-sm">
+      <div data-animate="fade-up" class="mt-8 rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-8 shadow-sm">
         <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400">
           <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
         </div>
@@ -73,7 +74,7 @@
 
         <div class="mt-6 flex flex-col sm:flex-row justify-center gap-3">
           <a href="{{ route('portal.dashboard', $locale) }}"
-             class="inline-flex items-center justify-center rounded-lg bg-[#009EE0] hover:bg-[#0082BA] px-5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#009EE0] focus:ring-offset-2 dark:focus:ring-offset-[#0F172A]">
+             class="mx-btn inline-flex items-center justify-center rounded-lg bg-[#009EE0] hover:bg-[#0082BA] px-5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#009EE0] focus:ring-offset-2 dark:focus:ring-offset-[#0F172A]">
             {{ $isOutage ? __('site.portal_try_again') : __('site.portal_back_dashboard') }}
           </a>
           <a href="{{ route('home', $locale) }}"
@@ -84,5 +85,6 @@
       </div>
     </div>
   </main>
+  @include('partials.motion-script')
 </body>
 </html>

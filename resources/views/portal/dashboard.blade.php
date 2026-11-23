@@ -44,28 +44,28 @@
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 {{ $bannerStyles[$banner[0]] }}" role="status">
       <span class="font-semibold">{{ $banner[1] }} {{ $banner[2] }}</span>
       @if ($banner[3])
-        <a href="{{ route('portal.billing.index', $currentLocale) }}" class="rounded-lg bg-[#009EE0] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0082BA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009EE0] focus-visible:ring-offset-2">{{ __('site.portal_renew_now') }}</a>
+        <a href="{{ route('portal.billing.index', $currentLocale) }}" class="mx-btn rounded-lg bg-[#009EE0] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0082BA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009EE0] focus-visible:ring-offset-2">{{ __('site.portal_renew_now') }}</a>
       @endif
     </div>
   @endif
 
   {{-- KPI cards --}}
-  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    <div class="{{ $card }}">
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-animate-children="fade-up" data-stagger="70">
+    <div class="{{ $card }} mx-card">
       <p class="text-sm text-[#64748B] dark:text-[#94A3B8]">{{ __('site.portal_kpi_products') }}</p>
-      <p class="mt-1 text-3xl font-extrabold text-[#111111] dark:text-[#F8FAFC]">{{ (int) ($overview['products_count'] ?? 0) }}</p>
+      <p data-counter class="mt-1 text-3xl font-extrabold text-[#111111] dark:text-[#F8FAFC]">{{ (int) ($overview['products_count'] ?? 0) }}</p>
     </div>
-    <div class="{{ $card }}">
+    <div class="{{ $card }} mx-card">
       <p class="text-sm text-[#64748B] dark:text-[#94A3B8]">{{ __('site.portal_kpi_open_interventions') }}</p>
-      <p class="mt-1 text-3xl font-extrabold text-[#111111] dark:text-[#F8FAFC]">{{ (int) ($overview['open_interventions_count'] ?? 0) }}</p>
+      <p data-counter class="mt-1 text-3xl font-extrabold text-[#111111] dark:text-[#F8FAFC]">{{ (int) ($overview['open_interventions_count'] ?? 0) }}</p>
     </div>
-    <div class="{{ $card }}">
+    <div class="{{ $card }} mx-card">
       <p class="text-sm text-[#64748B] dark:text-[#94A3B8]">{{ __('site.portal_kpi_renewal') }}</p>
-      <p class="mt-1 text-3xl font-extrabold {{ $renewalTone }}">{{ $renewalValue }}</p>
+      <p data-counter class="mt-1 text-3xl font-extrabold {{ $renewalTone }}">{{ $renewalValue }}</p>
     </div>
-    <div class="{{ $card }}">
+    <div class="{{ $card }} mx-card">
       <p class="text-sm text-[#64748B] dark:text-[#94A3B8]">{{ __('site.portal_kpi_appointments') }}</p>
-      <p class="mt-1 text-3xl font-extrabold text-[#111111] dark:text-[#F8FAFC]">{{ (int) ($overview['upcoming_appointments_count'] ?? 0) }}</p>
+      <p data-counter class="mt-1 text-3xl font-extrabold text-[#111111] dark:text-[#F8FAFC]">{{ (int) ($overview['upcoming_appointments_count'] ?? 0) }}</p>
     </div>
   </div>
 
@@ -77,7 +77,7 @@
         <p class="mt-1 text-sm text-[#64748B] dark:text-[#94A3B8]">{{ __('site.portal_demos_trials_text') }}</p>
 
         <h3 class="mt-5 text-xs font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">{{ __('site.portal_demos_subtitle_appointments') }}</h3>
-        <div class="mt-2 space-y-3">
+        <div class="mt-2 space-y-3" data-animate-children="fade-up" data-stagger="70">
           @forelse (($overview['upcoming_appointments'] ?? []) as $appt)
             @include('portal.partials.appointment-card', ['appt' => $appt])
           @empty
@@ -88,7 +88,7 @@
         </div>
 
         <h3 class="mt-6 text-xs font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">{{ __('site.portal_demos_subtitle_trials') }}</h3>
-        <div class="mt-2 grid gap-3 md:grid-cols-2">
+        <div class="mt-2 grid gap-3 md:grid-cols-2" data-animate-children="fade-up" data-stagger="70">
           @forelse (($overview['active_trials'] ?? []) as $trial)
             @include('portal.partials.trial-card', ['trial' => $trial])
           @empty
@@ -99,7 +99,7 @@
     @else
     <div class="lg:col-span-2">
       <h2 class="text-lg font-extrabold">{{ __('site.portal_upcoming') }}</h2>
-      <div class="mt-3 space-y-3">
+      <div class="mt-3 space-y-3" data-animate-children="fade-up" data-stagger="70">
         @forelse (($overview['upcoming_appointments'] ?? []) as $appt)
           @include('portal.partials.appointment-card', ['appt' => $appt])
         @empty
@@ -117,7 +117,7 @@
       @unless ($isProspectView)
       <div>
         <h2 class="text-lg font-extrabold">{{ __('site.portal_active_trials') }}</h2>
-        <div class="mt-3 space-y-3">
+        <div class="mt-3 space-y-3" data-animate-children="fade-up" data-stagger="70">
           @forelse (($overview['active_trials'] ?? []) as $trial)
             @include('portal.partials.trial-card', ['trial' => $trial])
           @empty
@@ -129,11 +129,11 @@
 
       <div>
         <h2 class="text-lg font-extrabold">{{ __('site.portal_quick_links') }}</h2>
-        <div class="mt-3 space-y-2">
-          <a href="{{ route('portal.interventions.create', $currentLocale) }}" class="{{ $card }} !py-3 flex items-center justify-between text-sm font-semibold hover:border-[#009EE0] hover:text-[#009EE0] transition-colors">
+        <div class="mt-3 space-y-2" data-animate-children="fade-up" data-stagger="70">
+          <a href="{{ route('portal.interventions.create', $currentLocale) }}" class="{{ $card }} mx-card !py-3 flex items-center justify-between text-sm font-semibold hover:border-[#009EE0] hover:text-[#009EE0] transition-colors">
             <span>{{ __('site.portal_quick_new_support') }}</span><span aria-hidden="true" class="flip-rtl">&rarr;</span>
           </a>
-          <a href="{{ route('portal.request.create', $currentLocale) }}" class="{{ $card }} !py-3 flex items-center justify-between text-sm font-semibold hover:border-[#009EE0] hover:text-[#009EE0] transition-colors">
+          <a href="{{ route('portal.request.create', $currentLocale) }}" class="{{ $card }} mx-card !py-3 flex items-center justify-between text-sm font-semibold hover:border-[#009EE0] hover:text-[#009EE0] transition-colors">
             <span>{{ __('site.portal_nav_new_request') }}</span><span aria-hidden="true" class="flip-rtl">&rarr;</span>
           </a>
         </div>

@@ -108,6 +108,7 @@
     html.dark .theme-moon-icon { display: none; }
     [dir="rtl"] .flip-rtl { transform: scaleX(-1); }
   </style>
+  @include('partials.motion-styles')
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 
@@ -123,11 +124,13 @@
   @keydown.escape.window="open = false">
 
   {{-- Mobile backdrop --}}
-  <div x-cloak x-show="open" x-transition.opacity @click="open = false" class="fixed inset-0 z-40 bg-slate-900/50 lg:hidden" aria-hidden="true"></div>
+  <div x-cloak x-show="open" @click="open = false" class="fixed inset-0 z-40 bg-slate-900/50 lg:hidden" aria-hidden="true"
+    x-transition:enter="transition-opacity duration-200 ease-out motion-reduce:transition-none" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+    x-transition:leave="transition-opacity duration-150 ease-in motion-reduce:transition-none" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"></div>
 
   {{-- ===== SIDEBAR (right in RTL, left in LTR via logical start-0) ===== --}}
   <aside id="portal-sidebar"
-    class="fixed inset-y-0 start-0 z-50 flex w-64 flex-col border-e border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] transition-[transform,width] duration-200 lg:!translate-x-0"
+    class="fixed inset-y-0 start-0 z-50 flex w-64 flex-col border-e border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] transition-[transform,width] duration-200 ease-out motion-reduce:transition-none lg:!translate-x-0"
     :class="[open ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full lg:!translate-x-0', collapsed ? 'lg:w-16' : 'lg:w-64']"
     aria-label="{{ __('site.portal_title') }}">
 
@@ -167,7 +170,7 @@
             @endphp
             <li>
               <a href="{{ route($route, $currentLocale) }}" @if ($active) aria-current="page" @endif title="{{ $label }}"
-                class="group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009EE0] {{ $active ? 'bg-[#009EE0]/10 text-[#009EE0] font-semibold' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800' }}"
+                class="mx-pill group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009EE0] {{ $active ? 'bg-[#009EE0]/10 text-[#009EE0] font-semibold' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800' }}"
                 :class="collapsed ? 'lg:justify-center lg:px-0' : ''">
                 <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons[$icon] }}" /></svg>
                 <span class="min-w-0 flex-1 truncate" :class="collapsed ? 'lg:hidden' : ''">{{ $label }}</span>
@@ -197,7 +200,7 @@
       @endphp
       <div class="mt-5 border-t border-[#E2E8F0] dark:border-[#26313C] pt-4">
         <a href="{{ route($ctaRoute, $currentLocale) }}" title="{{ $ctaLabel }}" data-testid="sidebar-primary-cta"
-          class="flex items-center justify-center gap-2 rounded-lg bg-[#009EE0] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0082BA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009EE0] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111820]"
+          class="mx-btn flex items-center justify-center gap-2 rounded-lg bg-[#009EE0] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0082BA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009EE0] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111820]"
           :class="collapsed ? 'lg:px-0' : ''">
           <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $ctaIcon }}" /></svg>
           <span :class="collapsed ? 'lg:hidden' : ''">{{ $ctaLabel }}</span>
@@ -212,7 +215,7 @@
         <span class="min-w-0 truncate text-sm font-semibold" :class="collapsed ? 'lg:hidden' : ''">{{ $portalAccount['name'] ?? '' }}</span>
       </div>
       <a href="{{ route('portal.profile', $currentLocale) }}" title="{{ __('site.portal_nav_profile') }}" @if (request()->routeIs('portal.profile*')) aria-current="page" @endif
-        class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm {{ request()->routeIs('portal.profile*') ? 'bg-[#009EE0]/10 text-[#009EE0] font-semibold' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800' }}"
+        class="mx-pill flex items-center gap-3 rounded-lg px-3 py-2 text-sm {{ request()->routeIs('portal.profile*') ? 'bg-[#009EE0]/10 text-[#009EE0] font-semibold' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800' }}"
         :class="collapsed ? 'lg:justify-center lg:px-0' : ''">
         <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons['user'] }}" /></svg>
         <span :class="collapsed ? 'lg:hidden' : ''">{{ __('site.portal_nav_profile') }}</span>
@@ -220,7 +223,7 @@
       <form method="POST" action="{{ route('portal.logout', $currentLocale) }}">
         @csrf
         <button type="submit" title="{{ __('site.portal_sign_out') }}"
-          class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-500 dark:text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
+          class="mx-pill flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-500 dark:text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
           :class="collapsed ? 'lg:justify-center lg:px-0' : ''">
           <svg class="h-5 w-5 shrink-0 rtl:-scale-x-100" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons['logout'] }}" /></svg>
           <span :class="collapsed ? 'lg:hidden' : ''">{{ __('site.portal_sign_out') }}</span>
@@ -234,7 +237,7 @@
   </aside>
 
   {{-- ===== MAIN COLUMN ===== --}}
-  <div class="flex min-h-screen flex-col transition-[padding] duration-200" :class="collapsed ? 'lg:ps-16' : 'lg:ps-64'">
+  <div class="flex min-h-screen flex-col transition-[padding] duration-200 ease-out motion-reduce:transition-none" :class="collapsed ? 'lg:ps-16' : 'lg:ps-64'">
 
     {{-- Top bar --}}
     <header class="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-[#E2E8F0] dark:border-[#26313C] bg-white/90 dark:bg-[#111820]/90 px-4 backdrop-blur sm:px-6 lg:px-8">
@@ -286,7 +289,7 @@
     {{-- Content --}}
     <main class="flex-1 p-6 lg:p-8">
       <div class="mx-auto max-w-7xl">
-        <h1 class="text-2xl font-extrabold text-[#111111] dark:text-[#F8FAFC] sm:text-3xl">@yield('heading')</h1>
+        <h1 class="text-2xl font-extrabold text-[#111111] dark:text-[#F8FAFC] sm:text-3xl" data-animate="fade-up">@yield('heading')</h1>
         <div class="mt-5">@include('portal.partials.flash')</div>
         <div class="mt-6">@yield('portal')</div>
         @include('portal.partials.ai-assistant-slot')
@@ -294,6 +297,7 @@
     </main>
   </div>
 
+  @include('partials.motion-script')
   @include('portal.partials.once-script')
 </body>
 </html>
