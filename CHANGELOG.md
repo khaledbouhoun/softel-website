@@ -6,6 +6,12 @@ changes are grouped by date under *Unreleased*. When the first release is tagged
 
 ## [Unreleased]
 
+### 2026-11-25: Product plans and licences
+
+#### Added
+- Public product page lists the plans (Basic / Standard / Full) with included/optional modules and add-ons returned by the CRM public API.
+- Customer portal `/dash/products` shows the customer's exact licence: plan, version (A/B), active modules and extensions.
+
 ### 2026-11-23: Repository finalization
 
 #### Added

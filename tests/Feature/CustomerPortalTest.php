@@ -535,6 +535,21 @@ class CustomerPortalTest extends TestCase
         $this->withSession($this->signedIn())->get('/en/dash/products')->assertOk()->assertSee('User guide')->assertSee('guide.pdf', false);
     }
 
+    public function test_products_page_shows_the_licensed_plan_variant_modules_and_addons(): void
+    {
+        $this->fakeCrm([
+            'products' => $this->ok([['id' => 7, 'name' => 'GESTCOM', 'description' => 'ERP', 'configuration' => [
+                'plan' => 'standard', 'plan_name' => 'Standard', 'plan_name_i18n' => ['en' => 'Standard'], 'variants' => ['B'],
+                'modules' => [['code' => 'achat', 'name' => 'Purchasing', 'name_i18n' => ['en' => 'Purchasing'], 'level' => 'standard', 'variants' => ['B']]],
+                'addons' => [['code' => 'importation', 'name' => 'Import', 'name_i18n' => ['en' => 'Import'], 'level' => null, 'variants' => ['B']]],
+            ]]]),
+            'resources' => $this->ok([]),
+        ]);
+
+        $this->withSession($this->signedIn())->get('/en/dash/products')->assertOk()
+            ->assertSee('Your licence')->assertSee('Standard')->assertSee('Purchasing')->assertSee('Import')->assertSee('data-licence', false);
+    }
+
     public function test_dashboard_renders_overview(): void
     {
         $this->fakeCrm(['overview' => $this->ok(['account' => ['id' => 1, 'name' => 'Amine B', 'email' => 'amine@example.dz', 'is_customer' => true], 'open_requests' => 2, 'upcoming_appointments' => [], 'active_trials' => [], 'products_count' => 3])]);

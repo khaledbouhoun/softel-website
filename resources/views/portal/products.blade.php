@@ -8,6 +8,9 @@
         @if (! empty($product['description']))
           <p class="mt-1 text-sm text-[#475569] dark:text-[#94A3B8]">{{ $product['description'] }}</p>
         @endif
+        @if (! empty($product['configuration']))
+          @include('portal.partials.product-licence', ['configuration' => $product['configuration']])
+        @endif
         <h3 class="mt-4 text-xs font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">{{ __('site.portal_resources') }}</h3>
         <ul class="mt-2 space-y-2">
           @forelse ($resources->get($product['id'], collect()) as $res)
