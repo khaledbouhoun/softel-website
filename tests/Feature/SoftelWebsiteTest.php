@@ -234,7 +234,9 @@ class SoftelWebsiteTest extends TestCase
         $this->get('/fr/products')->assertOk();
         $this->get('/en')->assertOk();
 
-        Http::assertSentCount(1);
+        $catalogueRequests = collect(Http::recorded())
+            ->filter(fn (array $pair) => str_contains($pair[0]->url(), '/api/public/v1/products'));
+        $this->assertCount(1, $catalogueRequests);
     }
 
     public function test_products_page_renders_and_gestcom_is_accessible(): void

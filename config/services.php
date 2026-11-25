@@ -55,6 +55,8 @@ return [
         // Public marketing catalogue (no key). Defaults to the portal URL with /api/public/v1.
         'public_url' => env('CRM_PUBLIC_API_URL'),
         'public_cache_ttl' => (int) env('CRM_PUBLIC_CACHE_TTL', 3600),
+        // News is time-sensitive (maintenance notices): cache it far shorter than the catalogue.
+        'news_cache_ttl' => (int) env('CRM_NEWS_CACHE_TTL', 120),
     ],
 
 ];

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NewsController;
 use App\Http\Controllers\Portal\AccountController;
 use App\Http\Controllers\Portal\AuthController;
 use App\Http\Controllers\Portal\BillingController;
@@ -31,6 +32,9 @@ Route::prefix('{locale}')
 
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');
         Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
+
+        Route::get('/news', [NewsController::class, 'index'])->name('news.index');
+        Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
 
         Route::get('/contact', [ContactController::class, 'create'])->name('contact.create');
         Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
