@@ -135,9 +135,6 @@
           @endif
 
 
-          {{-- Plans and modules (only for products sold through configurable plans) --}}
-          @include('partials.product-plans', ['product' => $product])
-
           {{-- Portal request CTAs (sign-in required; selection is kept through sign-in/sign-up) --}}
           <div class="mb-4 flex flex-col sm:flex-row flex-wrap gap-3">
             <a href="{{ route('portal.request.create', ['locale' => $currentLocale, 'product' => $product->slug, 'type' => 'demo']) }}"

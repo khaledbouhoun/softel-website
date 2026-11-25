@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-/** Plans / modules on the public catalogue and the customer's exact licence in the portal (data comes from the CRM API). */
+/** Plans / modules stay internal (the public page is a simple presentation) and the customer's exact licence in the portal (data comes from the CRM API). */
 class ProductConfiguratorPagesTest extends TestCase
 {
     use RefreshDatabase;
@@ -53,7 +53,7 @@ class ProductConfiguratorPagesTest extends TestCase
         $this->assertSame([], $product->modules);
     }
 
-    public function test_public_product_page_lists_plans_and_modules(): void
+    public function test_public_product_page_stays_simple_and_hides_plans_and_modules(): void
     {
         config(['services.crm.base_url' => 'http://crm.test/api/portal/v1', 'services.crm.public_url' => null]);
         Cache::flush();
@@ -61,12 +61,12 @@ class ProductConfiguratorPagesTest extends TestCase
         Http::fake(['*/api/public/v1/products*' => Http::response(['success' => true, 'message' => 'OK', 'data' => self::gestcom()])]);
 
         $this->get('/en/products/gestcom')->assertOk()
-            ->assertSee('Plans & modules')
-            ->assertSee('data-plan="basic"', false)
-            ->assertSee('data-plan="standard"', false)
-            ->assertSee('Choose one version: A / B')
-            ->assertSee('Payroll')
-            ->assertSee('Production KIT');
+            ->assertSee('Commerce suite')
+            ->assertDontSee('Plans & modules')
+            ->assertDontSee('data-plan="basic"', false)
+            ->assertDontSee('data-plan="standard"', false)
+            ->assertDontSee('Choose one version: A / B')
+            ->assertDontSee('Production KIT');
     }
 
     public function test_portal_shows_the_customers_plan_variant_modules_and_addons(): void
