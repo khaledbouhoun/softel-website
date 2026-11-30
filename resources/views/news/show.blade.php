@@ -47,7 +47,7 @@
             </header>
 
             @if ($post->imageUrl)
-                <img src="{{ $post->imageUrl }}" alt="" class="w-full rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] object-cover">
+                <img src="{{ $post->imageUrl }}" alt="" class="w-full rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] object-cover max-h-[70vh]">
             @endif
 
             <div dir="auto" class="news-prose text-[#334155] dark:text-[#CBD5E1]">{!! $post->contentHtml() !!}</div>

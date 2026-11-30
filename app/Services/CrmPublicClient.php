@@ -120,6 +120,29 @@ class CrmPublicClient
         return NewsPost::fromApi((array) $item);
     }
 
+    /** Raw bytes of an uploaded news image from the CRM's public storage, or null when unavailable. */
+    public function newsImage(string $file): ?string
+    {
+        $base = $this->baseUrl();
+
+        if ($base === null || ! preg_match('/^'.\App\Http\Controllers\NewsImageController::PATTERN.'$/', $file)) {
+            return null;
+        }
+
+        $media = config('services.crm.media_url') ?: preg_replace('#/api/public/v1$#', '', $base);
+
+        try {
+            $response = Http::timeout(min((int) config('services.crm.timeout', 10), 5))
+                ->get(rtrim((string) $media, '/').'/storage/news/images/'.$file);
+
+            return $response->successful() && str_starts_with((string) $response->header('Content-Type'), 'image/') ? $response->body() : null;
+        } catch (ConnectionException $e) {
+            Log::warning('crm.news_image_unavailable', ['file' => $file, 'error' => $e->getMessage()]);
+
+            return null;
+        }
+    }
+
     /** Drops the cached catalogue (e.g. after the CRM changed it). */
     public function forget(): void
     {

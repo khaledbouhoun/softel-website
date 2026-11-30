@@ -3,6 +3,7 @@
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\NewsImageController;
 use App\Http\Controllers\Portal\AccountController;
 use App\Http\Controllers\Portal\AuthController;
 use App\Http\Controllers\Portal\BillingController;
@@ -13,6 +14,9 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ServiceController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+// News images (fetched from the CRM server-side, see NewsImageController)
+Route::get('/media/news/{file}', NewsImageController::class)->where('file', NewsImageController::PATTERN)->name('news.image');
 
 // Redirect root to default locale
 Route::get('/', function () {

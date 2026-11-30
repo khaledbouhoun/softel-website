@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\NewsImageController;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -48,7 +49,7 @@ class NewsPost
             content: (string) ($data['content'] ?? ''),
             badgeText: self::text($data['badge_text'] ?? null),
             badgeColor: self::text($data['badge_color'] ?? null),
-            imageUrl: self::httpUrl($data['image_url'] ?? null),
+            imageUrl: self::imageUrl($data['image_url'] ?? null),
             actionUrl: self::httpUrl($data['action_url'] ?? null),
             actionButtonText: self::text($data['action_button_text'] ?? null),
             eventTime: self::text($data['event_time'] ?? null),
@@ -110,6 +111,44 @@ class NewsPost
         $value = is_string($value) ? trim($value) : '';
 
         return $value === '' ? null : $value;
+    }
+
+    /** CRM uploads (…/storage/news/images/<file>) go through the website; external image URLs are kept as they are. */
+    private static function imageUrl(mixed $value): ?string
+    {
+        $url = self::httpUrl($value);
+
+        if ($url !== null && preg_match('#/storage/news/images/('.NewsImageController::PATTERN.')$#', (string) parse_url($url, PHP_URL_PATH), $m)) {
+            return route('news.image', ['file' => $m[1]]);
+        }
+
+        return $url;
+    }
+
+    /** Professional gradient palette for posts without a picture; one is picked per post so neighbouring tiles differ. */
+    private const TILE_GRADIENTS = [
+        ['#009EE0', '#005f8a'],  // brand blue
+        ['#0F766E', '#0B3B4A'],  // teal
+        ['#4F46E5', '#1E1B4B'],  // indigo
+        ['#7C3AED', '#3B1D6E'],  // violet
+        ['#B45309', '#5A2A0A'],  // amber / bronze
+        ['#BE185D', '#4A0E2E'],  // raspberry
+        ['#15803D', '#0B3D20'],  // green
+        ['#334155', '#0F172A'],  // slate
+    ];
+
+    /** CSS background for the title-only tile, stable for a given post. */
+    public function tileBackground(): string
+    {
+        [$from, $to] = self::TILE_GRADIENTS[crc32($this->slug) % count(self::TILE_GRADIENTS)];
+
+        return "linear-gradient(135deg, {$from} 0%, {$to} 100%)";
+    }
+
+    /** Short "2d" style age for the feed header; null without a date. */
+    public function timeAgo(): ?string
+    {
+        return $this->publishedAt?->locale(app()->getLocale())->diffForHumans(['short' => true, 'parts' => 1]);
     }
 
     /** Only absolute http(s) URLs are ever rendered (never javascript: or data:). */

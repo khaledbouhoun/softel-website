@@ -18,6 +18,8 @@ class NewsPagesTest extends TestCase
 
     private bool $crmDown = false;
 
+    private ?string $image = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -38,6 +40,9 @@ class NewsPagesTest extends TestCase
             }
 
             $url = $request->url();
+            if (str_contains($url, '/storage/news/images/')) {
+                return $this->image ? Http::response($this->image, 200, ['Content-Type' => 'image/png']) : Http::response('', 404);
+            }
             if (preg_match('#/api/public/v1/news/([a-z0-9-]+)#', $url, $m)) {
                 $found = collect($this->posts)->firstWhere('slug', $m[1]);
 
@@ -77,6 +82,32 @@ class NewsPagesTest extends TestCase
         $this->assertStringContainsString('املأ الاستبيان', $html);
         $this->assertStringContainsString('#D97706', $html, 'a custom hex colour becomes an inline style');
         $this->assertStringContainsString('bg-amber-100', $html, 'a preset colour becomes Tailwind classes');
+    }
+
+    public function test_crm_uploads_are_served_through_the_website(): void
+    {
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
+        $this->posts = [$this->makePost(['slug' => 'pic', 'title' => 'Pic', 'image_url' => 'http://localhost:8000/storage/news/images/abc123.png'])];
+        $this->image = $png;
+
+        $html = $this->get('/en/news')->assertOk()->getContent();
+        $this->assertStringContainsString('/media/news/abc123.png', $html);
+        $this->assertStringNotContainsString('localhost:8000/storage', $html);
+
+        $this->get('/media/news/abc123.png')->assertOk()->assertHeader('Content-Type', 'image/png');
+        @unlink(storage_path('app/news-media/abc123.png'));
+        $this->get('/media/news/..%2Fenv')->assertNotFound();
+    }
+
+    public function test_title_only_posts_get_a_coloured_tile_and_no_comment_or_send_buttons(): void
+    {
+        $this->posts = [$this->makePost(['slug' => 'a-title-only', 'title' => 'Only a title'])];
+
+        $html = $this->get('/en/news')->assertOk()->getContent();
+
+        $this->assertStringContainsString('linear-gradient(135deg', $html);
+        $this->assertStringNotContainsString('M6 12 3.27 3.13', $html, 'no send button');
+        $this->assertStringNotContainsString('M2.25 12.76c0 1.6', $html, 'no comment button');
     }
 
     public function test_the_feed_is_available_in_every_language(): void
