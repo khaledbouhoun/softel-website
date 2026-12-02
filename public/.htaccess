@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Canonical host: www.softel.dz -> https://softel.dz (301, path and query string kept).
+    RewriteCond %{HTTP_HOST} ^www\.softel\.dz$ [NC]
+    RewriteRule ^ https://softel.dz%{REQUEST_URI} [R=301,L,NE]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -22,4 +26,41 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Security headers (also inherited by /crm, which is served from this tree).
+# ---------------------------------------------------------------------------
+<IfModule mod_headers.c>
+    # HTTPS only for one year. No includeSubDomains/preload until every subdomain is HTTPS-only.
+    Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+    Header always unset X-Powered-By
+
+    # Content-Security-Policy in REPORT-ONLY mode for the website (not the CRM API): browsers
+    # log violations in the console without blocking anything. Switch to enforcing
+    # (Content-Security-Policy) once no violations are reported.
+    <If "%{REQUEST_URI} !~ m#^/crm(/|$)#">
+        Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; frame-ancestors 'self'; form-action 'self' https://accounts.google.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+    </If>
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Performance: compression and long-lived caching for static files.
+# ---------------------------------------------------------------------------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/xml application/javascript application/json image/svg+xml
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Vite output is content-hashed (e.g. app-Do3qRZbq.css): cache it forever.
+    <If "%{REQUEST_URI} =~ m#^/build/assets/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+    <ElseIf "%{REQUEST_URI} =~ m#\.(png|jpe?g|webp|gif|svg|ico|woff2?)$#">
+        Header set Cache-Control "public, max-age=604800"
+    </ElseIf>
 </IfModule>

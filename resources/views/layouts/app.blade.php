@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>@yield('title', config('app.name', 'SOFTEL')) | SOFTEL</title>
+  @include('partials.seo')
   <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
   {{-- Fonts --}}
@@ -62,38 +62,9 @@
     });
   </script>
 
-  {{-- Tailwind Play CDN --}}
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            softel: {
-              black: '#010101',
-              blue: '#009EE0',
-              'blue-hover': '#0088c2',
-              'blue-light': '#f0f9ff',
-              'blue-subtle': '#e0f2fe',
-              'gray-dark': '#111111',
-              'gray-card': '#181818',
-              'gray-border': '#262626',
-              dark: '#0B0F14',
-              'dark-alt': '#0e141b',
-              'dark-card': '#111820',
-              'dark-border': '#26313C',
-              'dark-muted': '#94A3B8',
-              'dark-foreground': '#F8FAFC',
-            },
-          },
-          fontFamily: {
-            sans: {!! $isRtl ? "['Tajawal', 'system-ui', 'sans-serif']" : "['Plus Jakarta Sans', 'system-ui', 'sans-serif']" !!},
-          },
-        },
-      },
-    };
-  </script>
+  {{-- Compiled Tailwind CSS (npm run build); font family follows the locale --}}
+  <style>:root { --font-locale: {!! $isRtl ? "'Tajawal'" : "'Plus Jakarta Sans'" !!}; }</style>
+  @vite('resources/css/app.css')
   <style>
     :root {
       --background: #FFFFFF;

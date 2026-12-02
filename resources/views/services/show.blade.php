@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $service->getLocalized('title'))
+@section('description', $service->getLocalized('summary'))
 
 @section('content')
 

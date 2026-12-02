@@ -35,13 +35,9 @@
       try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) { }
     };
   </script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: { extend: { colors: { softel: { blue: '#009EE0', 'blue-hover': '#0082BA' } } } },
-    };
-  </script>
+  {{-- Compiled Tailwind CSS (npm run build); this page used Tailwind's default sans stack --}}
+  <style>:root { --font-locale: ui-sans-serif; }</style>
+  @vite('resources/css/app.css')
   <style>
     body { font-family: {!! $rtl ? "'Alexandria', sans-serif" : "'Readex Pro', sans-serif" !!}; }
     .theme-sun-icon { display: none; }
