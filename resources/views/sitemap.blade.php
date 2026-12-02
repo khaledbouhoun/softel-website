@@ -7,7 +7,7 @@
 @foreach ($locales as $alternate)
     <xhtml:link rel="alternate" hreflang="{{ $alternate }}" href="{{ route($name, $params + ['locale' => $alternate]) }}"/>
 @endforeach
-    <xhtml:link rel="alternate" hreflang="x-default" href="{{ route($name, $params + ['locale' => config('app.locale', 'en')]) }}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{ route($name, $params + ['locale' => config('app.fallback_locale', 'en')]) }}"/>
   </url>
 @endforeach
 @endforeach

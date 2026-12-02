@@ -207,8 +207,11 @@ class SoftelWebsiteTest extends TestCase
         $response->assertStatus(200);
         // Anti-FOUC script and dark mode configuration
         $response->assertSee("localStorage.getItem('theme')", false);
-        $response->assertSee("darkMode: 'class'", false);
-        $response->assertSee("dark: '#0B0F14'", false);
+        // Tailwind is compiled at build time (tailwind.config.js) instead of configured inline for the Play CDN.
+        $response->assertDontSee('cdn.tailwindcss.com', false);
+        $tailwind = file_get_contents(base_path('tailwind.config.js'));
+        $this->assertStringContainsString("darkMode: 'class'", $tailwind);
+        $this->assertStringContainsString("dark: '#0B0F14'", $tailwind);
 
         // Selection contrast styling
         $response->assertSee('*::selection', false);

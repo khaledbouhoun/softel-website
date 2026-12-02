@@ -30,7 +30,7 @@
 @foreach ($seoLocales as $seoLocale => $seoOg)
   <link rel="alternate" hreflang="{{ $seoLocale }}" href="{{ $seoUrlFor($seoLocale) }}">
 @endforeach
-  <link rel="alternate" hreflang="x-default" href="{{ $seoUrlFor(config('app.locale', 'en')) }}">
+  <link rel="alternate" hreflang="x-default" href="{{ $seoUrlFor(config('app.fallback_locale', 'en')) }}">
 @else
   <meta name="robots" content="noindex, nofollow">
 @endif
