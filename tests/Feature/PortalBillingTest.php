@@ -91,20 +91,21 @@ class PortalBillingTest extends TestCase
     {
         Http::fake([self::BASE.'billing/renew' => Http::response(['success' => true, 'message' => 'OK', 'meta' => null, 'data' => ['id' => 4, 'status' => 'pending_quote']], 201)]);
 
-        $this->withSession($this->signedIn())->post('/en/dash/billing/renew', ['years' => 2, 'workstations_count' => 5, 'dossiers_count' => 3, 'notes' => 'Two sites'])
+        $this->withSession($this->signedIn())->post('/en/dash/billing/renew', ['years' => 2, 'notes' => 'Two sites'])
             ->assertRedirect(route('portal.billing.index', 'en'))
             ->assertSessionHas('success');
 
-        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/billing/renew') && $r['years'] === 2 && $r['workstations_count'] === 5
-            && $r['dossiers_count'] === 3 && $r['notes'] === 'Two sites' && $r->hasHeader('Authorization', 'Bearer customer-token'));
+        // Postes / Dossiers are managed by Softel staff: the customer no longer sends them.
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/billing/renew') && $r['years'] === 2 && ! isset($r['workstations_count'])
+            && ! isset($r['dossiers_count']) && $r['notes'] === 'Two sites' && $r->hasHeader('Authorization', 'Bearer customer-token'));
     }
 
-    public function test_renewal_requires_workstations_and_dossiers(): void
+    public function test_renewal_validates_years_only(): void
     {
         Http::fake();
 
-        $this->withSession($this->signedIn())->post('/en/dash/billing/renew', ['years' => 1])->assertSessionHasErrors(['workstations_count', 'dossiers_count']);
-        $this->withSession($this->signedIn())->post('/en/dash/billing/renew', ['years' => 9, 'workstations_count' => 1, 'dossiers_count' => 1])->assertSessionHasErrors('years');
+        $this->withSession($this->signedIn())->post('/en/dash/billing/renew', [])->assertSessionHasErrors('years');
+        $this->withSession($this->signedIn())->post('/en/dash/billing/renew', ['years' => 9])->assertSessionHasErrors('years');
 
         Http::assertNothingSent();
     }
@@ -121,14 +122,14 @@ class PortalBillingTest extends TestCase
 
     public function test_quoted_renewal_shows_amount_and_reference(): void
     {
-        $this->fakeBilling([], ['id' => 3, 'reference' => 'PF-2026-0003', 'years' => 2, 'workstations_count' => 4, 'dossiers_count' => 2, 'amount_dzd' => 72000, 'status' => 'quoted']);
+        $this->fakeBilling([], ['id' => 3, 'reference' => 'PF-2026-0003', 'years' => 2, 'amount_dzd' => 72000, 'status' => 'quoted']);
 
         $this->withSession($this->signedIn())->get('/en/dash/billing')->assertOk()->assertSee('PF-2026-0003')->assertSee('72 000')->assertSee('Ready for cash payment');
     }
 
     public function test_pending_quote_renewal_waits_for_pricing(): void
     {
-        $this->fakeBilling([], ['id' => 3, 'reference' => null, 'years' => 1, 'workstations_count' => 4, 'dossiers_count' => 2, 'amount_dzd' => null, 'status' => 'pending_quote']);
+        $this->fakeBilling([], ['id' => 3, 'reference' => null, 'years' => 1, 'amount_dzd' => null, 'status' => 'pending_quote']);
 
         $this->withSession($this->signedIn())->get('/en/dash/billing')->assertOk()->assertSee('Waiting for Softel to price your renewal')->assertDontSee('PF-2026');
     }
