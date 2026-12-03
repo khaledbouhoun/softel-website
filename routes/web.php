@@ -10,8 +10,11 @@ use App\Http\Controllers\Portal\InterventionController;
 use App\Http\Controllers\Portal\PasswordController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 // Redirect root to default locale
 Route::get('/', function () {

@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', __('site.contact_title'))
+@section('description', __('site.contact_subtitle'))
 
 @section('content')
 
