@@ -1,2 +1,9 @@
 User-agent: *
-Disallow:
+Disallow: /en/dash
+Disallow: /fr/dash
+Disallow: /ar/dash
+Disallow: /en/portal
+Disallow: /fr/portal
+Disallow: /ar/portal
+
+Sitemap: https://softel.dz/sitemap.xml

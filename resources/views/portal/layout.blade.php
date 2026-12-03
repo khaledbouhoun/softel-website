@@ -85,20 +85,9 @@
     document.addEventListener('DOMContentLoaded', function () { updateLogo(document.documentElement.classList.contains('dark')); });
   </script>
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: { softel: { blue: '#009EE0', 'blue-hover': '#0082BA' } },
-          fontFamily: {
-            sans: {!! $isRtl ? "['Alexandria', 'sans-serif']" : "['Readex Pro', 'sans-serif']" !!},
-          },
-        },
-      },
-    };
-  </script>
+  {{-- Compiled Tailwind CSS (npm run build); font family follows the locale --}}
+  <style>:root { --font-locale: {!! $isRtl ? "'Alexandria'" : "'Readex Pro'" !!}; }</style>
+  @vite('resources/css/app.css')
   <style>
     [x-cloak] { display: none !important; }
     body { font-family: {!! $isRtl ? "'Alexandria', sans-serif" : "'Readex Pro', sans-serif" !!}; }
@@ -109,7 +98,7 @@
     [dir="rtl"] .flip-rtl { transform: scaleX(-1); }
   </style>
   @include('partials.motion-styles')
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  @vite('resources/js/portal.js')
 </head>
 
 <body class="antialiased bg-[#F8FAFC] dark:bg-[#0F172A] text-[#111111] dark:text-[#F8FAFC] min-h-screen"

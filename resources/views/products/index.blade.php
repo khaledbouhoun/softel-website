@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', __('site.nav_products'))
+@section('description', __('site.products_subtitle'))
 
 @section('content')
 

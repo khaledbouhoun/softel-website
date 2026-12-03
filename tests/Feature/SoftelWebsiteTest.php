@@ -139,18 +139,11 @@ class SoftelWebsiteTest extends TestCase
         $response->assertSee('SOFTEL');
     }
 
-    public function test_all_four_services_are_accessible_by_slug(): void
+    public function test_the_former_services_pages_are_gone_and_not_linked(): void
     {
-        $services = ['development', 'consulting-support', 'training', 'after-sales-support'];
-
-        foreach ($services as $slug) {
-            $service = Service::where('slug', $slug)->first();
-            $this->assertNotNull($service, "Service {$slug} should exist in database");
-
-            $response = $this->get("/en/services/{$slug}");
-            $response->assertStatus(200);
-            $response->assertSee($service->getLocalized('title'));
-        }
+        $this->get('/en/services')->assertNotFound();
+        $this->get('/en/services/development')->assertNotFound();
+        $this->get('/en')->assertOk()->assertDontSee('/en/services', false);
     }
 
     public function test_about_page_renders_successfully(): void
@@ -183,12 +176,10 @@ class SoftelWebsiteTest extends TestCase
     {
         // French subpages
         $this->get('/fr/about')->assertStatus(200)->assertSee('À propos de SOFTEL');
-        $this->get('/fr/services')->assertStatus(200)->assertSee('Nos Services');
         $this->get('/fr/contact')->assertStatus(200)->assertSee('Contactez-nous');
 
         // Arabic subpages
         $this->get('/ar/about')->assertStatus(200)->assertSee('عن شركة Softel')->assertSee('dir="rtl"', false);
-        $this->get('/ar/services')->assertStatus(200)->assertSee('خدماتنا')->assertSee('dir="rtl"', false);
         $this->get('/ar/contact')->assertStatus(200)->assertSee('تواصل معنا')->assertSee('dir="rtl"', false);
     }
 
@@ -207,8 +198,11 @@ class SoftelWebsiteTest extends TestCase
         $response->assertStatus(200);
         // Anti-FOUC script and dark mode configuration
         $response->assertSee("localStorage.getItem('theme')", false);
-        $response->assertSee("darkMode: 'class'", false);
-        $response->assertSee("dark: '#0B0F14'", false);
+        // Tailwind is compiled at build time (tailwind.config.js) instead of configured inline for the Play CDN.
+        $response->assertDontSee('cdn.tailwindcss.com', false);
+        $tailwind = file_get_contents(base_path('tailwind.config.js'));
+        $this->assertStringContainsString("darkMode: 'class'", $tailwind);
+        $this->assertStringContainsString("dark: '#0B0F14'", $tailwind);
 
         // Selection contrast styling
         $response->assertSee('*::selection', false);

@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $product->getLocalized('title'))
+@section('description', $product->getLocalized('summary'))
 
 @section('content')
 

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>@yield('title', config('app.name', 'SOFTEL')) | SOFTEL</title>
+  @include('partials.seo')
   <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
   {{-- Fonts --}}
@@ -62,38 +62,9 @@
     });
   </script>
 
-  {{-- Tailwind Play CDN --}}
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            softel: {
-              black: '#010101',
-              blue: '#009EE0',
-              'blue-hover': '#0088c2',
-              'blue-light': '#f0f9ff',
-              'blue-subtle': '#e0f2fe',
-              'gray-dark': '#111111',
-              'gray-card': '#181818',
-              'gray-border': '#262626',
-              dark: '#0B0F14',
-              'dark-alt': '#0e141b',
-              'dark-card': '#111820',
-              'dark-border': '#26313C',
-              'dark-muted': '#94A3B8',
-              'dark-foreground': '#F8FAFC',
-            },
-          },
-          fontFamily: {
-            sans: {!! $isRtl ? "['Tajawal', 'system-ui', 'sans-serif']" : "['Plus Jakarta Sans', 'system-ui', 'sans-serif']" !!},
-          },
-        },
-      },
-    };
-  </script>
+  {{-- Compiled Tailwind CSS (npm run build); font family follows the locale --}}
+  <style>:root { --font-locale: {!! $isRtl ? "'Tajawal'" : "'Plus Jakarta Sans'" !!}; }</style>
+  @vite('resources/css/app.css')
   <style>
     :root {
       --background: #FFFFFF;
@@ -206,7 +177,6 @@
     $navItems = [
       ['href' => route('home', $currentLocale), 'label' => __('site.nav_home'), 'active' => request()->routeIs('home')],
       ['href' => route('about', $currentLocale), 'label' => __('site.nav_about'), 'active' => request()->routeIs('about')],
-      ['href' => route('services.index', $currentLocale), 'label' => __('site.nav_services'), 'active' => request()->routeIs('services.*')],
       ['href' => route('products.index', $currentLocale), 'label' => __('site.nav_products'), 'active' => request()->routeIs('products.*')],
       ['href' => route('news.index', $currentLocale), 'label' => __('site.nav_news'), 'active' => request()->routeIs('news.*')],
       ['href' => route('contact.create', $currentLocale), 'label' => __('site.nav_contact'), 'active' => request()->routeIs('contact.*')],
@@ -396,11 +366,6 @@
             </a>
           </li>
           <li>
-            <a href="{{ route('services.index', $currentLocale) }}" class="hover:text-[#009EE0] transition-colors">
-              {{ __('site.nav_services') }}
-            </a>
-          </li>
-          <li>
             <a href="{{ route('home', $currentLocale) }}#solutions" class="hover:text-[#009EE0] transition-colors">
               {{ __('site.nav_solutions') }}
             </a>
@@ -428,25 +393,25 @@
         <h3 class="text-white font-bold text-base mb-4 tracking-wide">{{ __('site.footer_services') }}</h3>
         <ul class="space-y-2.5 text-sm text-gray-400">
           <li>
-            <a href="{{ route('services.show', [$currentLocale, 'development']) }}"
+            <a href="{{ route('about', $currentLocale) }}"
               class="hover:text-[#009EE0] transition-colors">
               {{ __('site.about_pillar1_title') }}
             </a>
           </li>
           <li>
-            <a href="{{ route('services.show', [$currentLocale, 'consulting-support']) }}"
+            <a href="{{ route('about', $currentLocale) }}"
               class="hover:text-[#009EE0] transition-colors">
               {{ __('site.about_pillar2_title') }}
             </a>
           </li>
           <li>
-            <a href="{{ route('services.show', [$currentLocale, 'training']) }}"
+            <a href="{{ route('about', $currentLocale) }}"
               class="hover:text-[#009EE0] transition-colors">
               {{ __('site.about_pillar3_title') }}
             </a>
           </li>
           <li>
-            <a href="{{ route('services.show', [$currentLocale, 'after-sales-support']) }}"
+            <a href="{{ route('about', $currentLocale) }}"
               class="hover:text-[#009EE0] transition-colors">
               {{ __('site.about_pillar4_title') }}
             </a>

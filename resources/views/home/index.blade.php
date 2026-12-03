@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', __('site.home_company_title'))
+@section('description', __('site.home_company_sub'))
 
 @section('content')
 
@@ -9,8 +10,8 @@
 
         $divisions = [
             ['n' => 1, 'href' => route('products.index', $currentLocale), 'icon' => 'M3 7h18M3 12h18M3 17h18M7 3v18'],
-            ['n' => 2, 'href' => route('services.show', [$currentLocale, 'development']), 'icon' => 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4'],
-            ['n' => 3, 'href' => route('services.index', $currentLocale), 'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'],
+            ['n' => 2, 'href' => route('contact.create', $currentLocale), 'icon' => 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4'],
+            ['n' => 3, 'href' => route('about', $currentLocale), 'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'],
         ];
 
         $pillars = [
