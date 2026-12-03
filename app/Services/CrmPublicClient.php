@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\NewsPost;
 use App\Models\Product;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -18,6 +19,8 @@ use Illuminate\Support\Facades\Log;
 class CrmPublicClient
 {
     public const LIST_KEY = 'public_products';
+
+    private const NEWS_DOWN_KEY = 'public_news_down';
 
     /** @return Collection<int, Product> sorted as the CRM sorts them (sort_order) */
     public function products(): Collection
@@ -59,6 +62,87 @@ class CrmPublicClient
         return Product::fromApi((array) $item);
     }
 
+    /**
+     * One page of live news (pinned first, then newest). Cached briefly so a maintenance notice reaches the site
+     * quickly. When the CRM is unreachable the last good copy is served (and the CRM is left alone for 30 s), so an
+     * outage never slows the pages that show news.
+     *
+     * @return array{items: Collection<int, NewsPost>, meta: array<string, mixed>}
+     */
+    public function news(int $page = 1, int $perPage = 12): array
+    {
+        $page = max(1, $page);
+        $perPage = max(1, min($perPage, 50));
+        $key = "public_news.{$page}.{$perPage}";
+        $payload = Cache::get($key);
+
+        if ($payload === null) {
+            $payload = Cache::has(self::NEWS_DOWN_KEY) ? null : $this->fetchWithMeta('news', ['page' => $page, 'per_page' => $perPage]);
+
+            if ($payload !== null) {
+                Cache::put($key, $payload, $this->newsTtl());
+                Cache::put($key.'.stale', $payload, 86400);
+            } else {
+                Cache::put(self::NEWS_DOWN_KEY, true, 30);
+                $payload = Cache::get($key.'.stale');
+            }
+        }
+
+        if ($payload === null) {
+            return ['items' => collect(), 'meta' => []];
+        }
+
+        return [
+            'items' => collect($payload['data'])->map(fn ($item) => NewsPost::fromApi((array) $item))->values(),
+            'meta' => (array) ($payload['meta'] ?? []),
+        ];
+    }
+
+    public function newsPost(string $slug): ?NewsPost
+    {
+        if (! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
+            return null;
+        }
+
+        $key = 'public_news_post.'.$slug;
+        $item = Cache::get($key);
+
+        if ($item === null) {
+            $item = $this->fetch('news/'.$slug);
+
+            if ($item === null) {
+                return null;
+            }
+
+            Cache::put($key, $item, $this->newsTtl());
+        }
+
+        return NewsPost::fromApi((array) $item);
+    }
+
+    /** Raw bytes of an uploaded news image from the CRM's public storage, or null when unavailable. */
+    public function newsImage(string $file): ?string
+    {
+        $base = $this->baseUrl();
+
+        if ($base === null || ! preg_match('/^'.\App\Http\Controllers\NewsImageController::PATTERN.'$/', $file)) {
+            return null;
+        }
+
+        $media = config('services.crm.media_url') ?: preg_replace('#/api/public/v1$#', '', $base);
+
+        try {
+            $response = Http::timeout(min((int) config('services.crm.timeout', 10), 5))
+                ->get(rtrim((string) $media, '/').'/storage/news/images/'.$file);
+
+            return $response->successful() && str_starts_with((string) $response->header('Content-Type'), 'image/') ? $response->body() : null;
+        } catch (ConnectionException $e) {
+            Log::warning('crm.news_image_unavailable', ['file' => $file, 'error' => $e->getMessage()]);
+
+            return null;
+        }
+    }
+
     /** Drops the cached catalogue (e.g. after the CRM changed it). */
     public function forget(): void
     {
@@ -94,6 +178,35 @@ class CrmPublicClient
         }
     }
 
+    /**
+     * Like fetch() but keeps the pagination meta, and gives up quickly (news is decoration on busy pages).
+     *
+     * @param  array<string, int|string>  $query
+     * @return array{data: array<mixed>, meta: array<string, mixed>}|null
+     */
+    private function fetchWithMeta(string $path, array $query = []): ?array
+    {
+        $base = $this->baseUrl();
+
+        if ($base === null) {
+            Log::warning('crm.public_not_configured');
+
+            return null;
+        }
+
+        try {
+            $timeout = min((int) config('services.crm.timeout', 10), 5);
+            $response = Http::acceptJson()->timeout($timeout)->get($base.'/'.$path, $query)->throw();
+            $data = $response->json('data');
+
+            return is_array($data) ? ['data' => $data, 'meta' => (array) $response->json('meta')] : null;
+        } catch (RequestException|ConnectionException $e) {
+            Log::warning('crm.public_unavailable', ['path' => $path, 'error' => $e->getMessage()]);
+
+            return null;
+        }
+    }
+
     /** CRM_PUBLIC_API_URL, or the portal URL (…/api/portal/v1) pointed at /api/public/v1. */
     private function baseUrl(): ?string
     {
@@ -113,5 +226,10 @@ class CrmPublicClient
     private function ttl(): int
     {
         return (int) config('services.crm.public_cache_ttl', 3600);
+    }
+
+    private function newsTtl(): int
+    {
+        return (int) config('services.crm.news_cache_ttl', 120);
     }
 }

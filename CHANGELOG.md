@@ -6,9 +6,16 @@ changes are grouped by date under *Unreleased*. When the first release is tagged
 
 ## [Unreleased]
 
+### 2026-11-25: Product plans and licences
+
+#### Added
+- Public product page lists the plans (Basic / Standard / Full) with included/optional modules and add-ons returned by the CRM public API.
+- Customer portal `/dash/products` shows the customer's exact licence: plan, version (A/B), active modules and extensions.
+
 ### 2026-11-23: Repository finalization
 
 #### Added
+- News section: `/{locale}/news` feed, post pages and a latest-news strip on the home page, fed by the CRM public API (short cache, stale copy served while the CRM is down).
 - Project documentation: `README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, `SECURITY.md`, and a pull request template.
 - Code style check (Laravel Pint) in the test workflow.
 

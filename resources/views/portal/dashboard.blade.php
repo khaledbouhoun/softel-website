@@ -49,6 +49,23 @@
     </div>
   @endif
 
+  @if ($isProspectView)
+    {{-- New clients: one obvious way forward instead of empty licence/renewal counters --}}
+    <section class="{{ $card }} sm:p-6" data-testid="prospect-get-started" aria-labelledby="get-started-heading">
+      <h2 id="get-started-heading" class="text-xl font-extrabold text-[#111111] dark:text-[#F8FAFC]">{{ __('site.portal_start_title') }}</h2>
+      <p class="mt-1 text-sm text-[#64748B] dark:text-[#94A3B8]">{{ __('site.portal_start_text') }}</p>
+      <div class="mt-5 grid gap-3 sm:grid-cols-3">
+        @foreach (['demo' => 'portal_choice_presentation', 'trial' => 'portal_choice_demo_version', 'quotation' => 'portal_choice_quotation'] as $startType => $startKey)
+          <a href="{{ route('portal.request.create', ['locale' => $currentLocale, 'type' => $startType]) }}"
+            class="group flex h-full flex-col rounded-xl border-2 border-[#E2E8F0] dark:border-[#26313C] p-4 transition-colors hover:border-[#009EE0] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009EE0]">
+            <span class="font-extrabold text-[#111111] dark:text-[#F8FAFC]">{{ __('site.'.$startKey) }}</span>
+            <span class="mt-1 flex-1 text-xs text-[#64748B] dark:text-[#94A3B8]">{{ __('site.'.$startKey.'_text') }}</span>
+            <span class="mt-3 text-sm font-semibold text-[#009EE0]">{{ __('site.portal_start_cta') }} <span aria-hidden="true" class="inline-block flip-rtl transition-transform group-hover:translate-x-0.5">&rarr;</span></span>
+          </a>
+        @endforeach
+      </div>
+    </section>
+  @else
   {{-- KPI cards --}}
   <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-animate-children="fade-up" data-stagger="70">
     <div class="{{ $card }} mx-card">
@@ -68,6 +85,7 @@
       <p data-counter class="mt-1 text-3xl font-extrabold text-[#111111] dark:text-[#F8FAFC]">{{ (int) ($overview['upcoming_appointments_count'] ?? 0) }}</p>
     </div>
   </div>
+  @endif
 
   <div class="mt-8 grid gap-8 lg:grid-cols-3">
     {{-- Left: upcoming appointments (customers) or unified demos & trials (prospects) --}}

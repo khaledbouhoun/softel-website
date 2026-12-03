@@ -15,7 +15,7 @@
 @endphp
 
 @section('portal')
-  <div x-data="{ renew: @js($errors->hasAny(['years', 'workstations_count', 'dossiers_count', 'notes'])) }" @keydown.escape.window="renew = false">
+  <div x-data="{ renew: @js($errors->hasAny(['years', 'notes'])) }" @keydown.escape.window="renew = false">
 
     {{-- Renewal tracker: waiting for Softel's price, then ready for cash payment --}}
     @if ($pending)
@@ -30,7 +30,7 @@
       @else
         <x-alert type="warning" class="mb-5">
           <span class="font-semibold">🟡 {{ __('site.portal_billing_pending_quote') }}</span>
-          — {{ __('site.portal_billing_years_n', ['n' => $pending['years'] ?? 1]) }}, {{ __('site.portal_billing_workstations_n', ['n' => $pending['workstations_count'] ?? 1]) }}, {{ __('site.portal_billing_dossiers_n', ['n' => $pending['dossiers_count'] ?? 1]) }}.
+          — {{ __('site.portal_billing_years_n', ['n' => $pending['years'] ?? 1]) }}.
         </x-alert>
       @endif
     @endif
@@ -94,18 +94,6 @@
         </select>
         @error('years')<p class="mt-1 text-sm text-[#EF4444]">{{ $message }}</p>@enderror
 
-        <div class="mt-4 grid grid-cols-2 gap-3">
-          <div>
-            <label for="renew-ws" class="block text-sm font-semibold">{{ __('site.portal_billing_workstations') }}</label>
-            <input id="renew-ws" name="workstations_count" type="number" min="1" max="999" required value="{{ old('workstations_count', $pending['workstations_count'] ?? 1) }}" dir="ltr" class="mt-1 w-full rounded-lg border border-[#CBD5E1] dark:border-[#26313C] bg-white dark:bg-[#0F172A] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#009EE0]">
-            @error('workstations_count')<p class="mt-1 text-sm text-[#EF4444]">{{ $message }}</p>@enderror
-          </div>
-          <div>
-            <label for="renew-db" class="block text-sm font-semibold">{{ __('site.portal_billing_dossiers') }}</label>
-            <input id="renew-db" name="dossiers_count" type="number" min="1" max="999" required value="{{ old('dossiers_count', $pending['dossiers_count'] ?? 1) }}" dir="ltr" class="mt-1 w-full rounded-lg border border-[#CBD5E1] dark:border-[#26313C] bg-white dark:bg-[#0F172A] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#009EE0]">
-            @error('dossiers_count')<p class="mt-1 text-sm text-[#EF4444]">{{ $message }}</p>@enderror
-          </div>
-        </div>
 
         <label for="renew-notes" class="mt-4 block text-sm font-semibold">{{ __('site.portal_billing_notes') }}</label>
         <textarea id="renew-notes" name="notes" rows="3" maxlength="1000" class="mt-1 w-full rounded-lg border border-[#CBD5E1] dark:border-[#26313C] bg-white dark:bg-[#0F172A] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#009EE0]">{{ old('notes', $pending['notes'] ?? '') }}</textarea>

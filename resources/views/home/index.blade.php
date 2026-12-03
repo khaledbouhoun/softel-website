@@ -10,8 +10,8 @@
 
         $divisions = [
             ['n' => 1, 'href' => route('products.index', $currentLocale), 'icon' => 'M3 7h18M3 12h18M3 17h18M7 3v18'],
-            ['n' => 2, 'href' => route('services.show', [$currentLocale, 'development']), 'icon' => 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4'],
-            ['n' => 3, 'href' => route('services.index', $currentLocale), 'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'],
+            ['n' => 2, 'href' => route('contact.create', $currentLocale), 'icon' => 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4'],
+            ['n' => 3, 'href' => route('about', $currentLocale), 'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'],
         ];
 
         $pillars = [
@@ -147,6 +147,28 @@
             </div>
         </div>
     </section>
+
+    {{-- 4b. Latest news (pinned first); hidden when there is nothing to show --}}
+    @if (isset($latestNews) && $latestNews->isNotEmpty())
+        <section class="bg-white dark:bg-[#0B0F14] py-16 lg:py-20 border-t border-[#E2E8F0] dark:border-[#26313C]">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6">
+                <div class="mb-10 flex flex-wrap items-end justify-between gap-4" data-animate="fade-up">
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-[#009EE0]">{{ __('site.news_badge') }}</div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111111] dark:text-[#F8FAFC]">{{ __('site.news_title') }}</h2>
+                    </div>
+                    <a href="{{ route('news.index', $currentLocale) }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#009EE0] hover:text-[#0088c2]">
+                        <span>{{ __('site.news_all') }}</span>{!! $arrow !!}
+                    </a>
+                </div>
+                <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-animate-children="fade-up" data-stagger="80">
+                    @foreach ($latestNews as $post)
+                        <x-news-card :post="$post" />
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 
     {{-- 5. Compact corporate call to action --}}
     <section class="relative overflow-hidden bg-[#010101] py-14 text-white">

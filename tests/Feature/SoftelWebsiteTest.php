@@ -3,26 +3,19 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
-use App\Models\Service;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class SoftelWebsiteTest extends TestCase
 {
-    use RefreshDatabase;
-
     protected function setUp(): void
     {
         parent::setUp();
 
-        // Services and testimonials still live in this site's database; products come from the CRM public API.
-        $this->seed();
-
+        // No local database: every page is static or powered by the CRM API.
         config(['services.crm.base_url' => 'http://crm.test/api/portal/v1', 'services.crm.public_url' => null]);
         Cache::flush();
         $this->catalogue = self::defaultCatalogue();
@@ -139,18 +132,11 @@ class SoftelWebsiteTest extends TestCase
         $response->assertSee('SOFTEL');
     }
 
-    public function test_all_four_services_are_accessible_by_slug(): void
+    public function test_the_former_services_pages_are_gone_and_not_linked(): void
     {
-        $services = ['development', 'consulting-support', 'training', 'after-sales-support'];
-
-        foreach ($services as $slug) {
-            $service = Service::where('slug', $slug)->first();
-            $this->assertNotNull($service, "Service {$slug} should exist in database");
-
-            $response = $this->get("/en/services/{$slug}");
-            $response->assertStatus(200);
-            $response->assertSee($service->getLocalized('title'));
-        }
+        $this->get('/en/services')->assertNotFound();
+        $this->get('/en/services/development')->assertNotFound();
+        $this->get('/en')->assertOk()->assertDontSee('/en/services', false);
     }
 
     public function test_about_page_renders_successfully(): void
@@ -183,12 +169,10 @@ class SoftelWebsiteTest extends TestCase
     {
         // French subpages
         $this->get('/fr/about')->assertStatus(200)->assertSee('À propos de SOFTEL');
-        $this->get('/fr/services')->assertStatus(200)->assertSee('Nos Services');
         $this->get('/fr/contact')->assertStatus(200)->assertSee('Contactez-nous');
 
         // Arabic subpages
         $this->get('/ar/about')->assertStatus(200)->assertSee('عن شركة Softel')->assertSee('dir="rtl"', false);
-        $this->get('/ar/services')->assertStatus(200)->assertSee('خدماتنا')->assertSee('dir="rtl"', false);
         $this->get('/ar/contact')->assertStatus(200)->assertSee('تواصل معنا')->assertSee('dir="rtl"', false);
     }
 
@@ -225,8 +209,6 @@ class SoftelWebsiteTest extends TestCase
 
     public function test_products_come_from_the_crm_public_api_not_the_local_database(): void
     {
-        $this->assertFalse(Schema::hasTable('products'), 'The local products table must be gone');
-
         $this->get('/en/products')->assertOk()->assertSee('GESTCOM — Commercial Management');
         Http::assertSent(fn (Request $r) => $r->url() === 'http://crm.test/api/public/v1/products' && ! $r->hasHeader('Authorization') && ! $r->hasHeader('X-Portal-Key'));
     }
@@ -237,7 +219,9 @@ class SoftelWebsiteTest extends TestCase
         $this->get('/fr/products')->assertOk();
         $this->get('/en')->assertOk();
 
-        Http::assertSentCount(1);
+        $catalogueRequests = collect(Http::recorded())
+            ->filter(fn (array $pair) => str_contains($pair[0]->url(), '/api/public/v1/products'));
+        $this->assertCount(1, $catalogueRequests);
     }
 
     public function test_products_page_renders_and_gestcom_is_accessible(): void
@@ -337,8 +321,6 @@ class SoftelWebsiteTest extends TestCase
     {
         $this->post('/en/contact', ['name' => 'Karim', 'email' => 'k@example.dz', 'message' => 'Hi'])
             ->assertRedirect(route('portal.register', 'en'));
-
-        $this->assertDatabaseCount('leads', 0);
     }
 
     public function test_product_detail_page_renders_product_specific_whatsapp_cta_and_phone_link(): void

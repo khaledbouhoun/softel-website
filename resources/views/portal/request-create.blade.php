@@ -10,6 +10,17 @@
     'quotation' => ['portal_type_quotation', 'portal_choice_quotation_text'],
   ];
   $productError = $errors->first('product_ids') ?: $errors->first('product_id') ?: $errors->first('product_ids.0');
+
+  // Wizard: open on the first step that still needs an answer (or holds an error).
+  $steps = [1 => 'portal_wizard_step1', 2 => 'portal_wizard_step2', 3 => 'portal_wizard_step3'];
+  $startStep = match (true) {
+    $errors->has('type') => 1,
+    (bool) $productError => 2,
+    $errors->any() => 3,
+    ! request()->has('type') && old('type') === null => 1,
+    $checked === [] => 2,
+    default => 3,
+  };
 @endphp
 
 @section('portal')
@@ -26,9 +37,27 @@
     </x-alert>
   @endif
 
-  <form method="POST" action="{{ route('portal.request.store', $currentLocale) }}" class="grid gap-8 lg:grid-cols-3" novalidate id="request-form">
+  <form method="POST" action="{{ route('portal.request.store', $currentLocale) }}" class="mx-auto max-w-3xl" novalidate id="request-form" data-start-step="{{ $startStep }}">
     @csrf
-    <div class="lg:col-span-2 space-y-6" data-animate-children="fade-up" data-stagger="70">
+    {{-- Progress: three short steps instead of one long form --}}
+    <div class="mb-6">
+      <p class="text-sm text-[#64748B] dark:text-[#94A3B8]">{{ __('site.portal_wizard_hint') }}</p>
+      <ol class="mt-4 grid grid-cols-3 gap-2" data-testid="request-wizard-steps">
+        @foreach ($steps as $n => $labelKey)
+          <li data-step-indicator="{{ $n }}" class="group">
+            <button type="button" data-goto="{{ $n }}" class="w-full text-start disabled:cursor-default">
+              <span class="block h-1.5 rounded-full bg-[#E2E8F0] dark:bg-[#26313C] group-[.is-done]:bg-[#009EE0] group-[.is-current]:bg-[#009EE0]"></span>
+              <span class="mt-2 flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#64748B] dark:text-[#94A3B8] group-[.is-current]:text-[#111111] dark:group-[.is-current]:text-[#F8FAFC]">
+                <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[11px]">{{ $n }}</span>
+                <span class="truncate">{{ __('site.'.$labelKey) }}</span>
+              </span>
+            </button>
+          </li>
+        @endforeach
+      </ol>
+    </div>
+
+    <section data-step="1" class="space-y-6">
       {{-- 1. What do you want? --}}
       <fieldset class="rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5 sm:p-6">
         <legend class="px-1 text-base font-extrabold text-[#111111] dark:text-[#F8FAFC]">{{ __('site.portal_request_type') }}</legend>
@@ -45,6 +74,10 @@
         </div>
         @error('type')<p class="mt-2 text-xs font-semibold text-red-600 dark:text-red-400" role="alert">{{ $message }}</p>@enderror
       </fieldset>
+      <div class="flex justify-end"><button type="button" data-wizard-next hidden class="mx-btn rounded-lg px-5 py-2.5 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009EE0] bg-[#009EE0] text-white hover:bg-[#0082BA]">{{ __('site.portal_wizard_next') }}</button></div>
+    </section>
+
+    <section data-step="2" class="mt-6 space-y-6">
 
       {{-- 2. Which product(s)? Products of one pack are alternatives; the others combine freely. --}}
       <fieldset class="rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5 sm:p-6" id="product-section" aria-describedby="product-hint">
@@ -87,6 +120,10 @@
         </div>
         <p id="product-error" class="mt-3 text-xs font-semibold text-red-600 dark:text-red-400" role="alert" @if (! $productError) hidden @endif>{{ $productError ?: __('site.portal_select_one_product') }}</p>
       </fieldset>
+      <div class="flex justify-between"><button type="button" data-wizard-back hidden class="mx-btn rounded-lg px-5 py-2.5 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009EE0] text-[#475569] dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-slate-800">{{ __('site.portal_wizard_back') }}</button><button type="button" data-wizard-next hidden class="mx-btn rounded-lg px-5 py-2.5 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009EE0] bg-[#009EE0] text-white hover:bg-[#0082BA]">{{ __('site.portal_wizard_next') }}</button></div>
+    </section>
+
+    <section data-step="3" class="mt-6 space-y-6">
 
       {{-- 3. About you: if the customer already has saved details, show summary card only and prevent re-editing --}}
       @php
@@ -157,9 +194,7 @@
           <x-form-field as="textarea" name="notes" :label="__('site.portal_notes')" />
         </div>
       @endif
-    </div>
 
-    <div class="space-y-5">
       <fieldset id="slot-section" class="rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5">
         <legend class="px-1 text-base font-extrabold text-[#111111] dark:text-[#F8FAFC]">{{ __('site.portal_pick_slot') }}</legend>
         <p class="text-xs text-[#64748B] dark:text-[#94A3B8]">
@@ -201,9 +236,12 @@
         </div>
       </fieldset>
 
-      <x-button class="w-full">{{ __('site.portal_submit_request') }}</x-button>
+      <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <button type="button" data-wizard-back hidden class="mx-btn rounded-lg px-5 py-2.5 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009EE0] text-[#475569] dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-slate-800">{{ __('site.portal_wizard_back') }}</button>
+        <x-button class="sm:min-w-56">{{ __('site.portal_submit_request') }}</x-button>
+      </div>
       <p class="text-xs text-[#64748B] dark:text-[#94A3B8]">{{ __('site.portal_request_help') }}</p>
-    </div>
+    </section>
   </form>
 
   <script>
@@ -287,6 +325,37 @@
         });
       }
 
+      // Wizard: without JS every step stays visible (one long form still works).
+      var sections = [].slice.call(form.querySelectorAll('[data-step]'));
+      var current = parseInt(form.dataset.startStep, 10) || 1;
+      function show(n, focus) {
+        current = n;
+        sections.forEach(function (s) { s.hidden = parseInt(s.dataset.step, 10) !== n; s.classList.remove('mt-6'); });
+        form.querySelectorAll('[data-step-indicator]').forEach(function (li) {
+          var i = parseInt(li.dataset.stepIndicator, 10);
+          li.classList.toggle('is-current', i === n);
+          li.classList.toggle('is-done', i < n);
+          li.querySelector('button').disabled = i >= n;   // jump back only
+          if (i === n) { li.setAttribute('aria-current', 'step'); } else { li.removeAttribute('aria-current'); }
+        });
+        form.querySelectorAll('[data-wizard-back],[data-wizard-next]').forEach(function (b) { b.hidden = false; });
+        if (focus) {
+          form.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          var first = sections[n - 1].querySelector('legend, h3');
+          if (first) { first.setAttribute('tabindex', '-1'); first.focus({ preventScroll: true }); }
+        }
+      }
+      function next() {
+        if (current === 2 && checked().length === 0) { err.hidden = false; err.scrollIntoView({ block: 'center' }); return; }
+        show(Math.min(current + 1, sections.length), true);
+      }
+      form.querySelectorAll('[data-wizard-next]').forEach(function (b) { b.addEventListener('click', next); });
+      form.querySelectorAll('[data-wizard-back]').forEach(function (b) { b.addEventListener('click', function () { show(Math.max(current - 1, 1), true); }); });
+      form.querySelectorAll('[data-goto]').forEach(function (b) { b.addEventListener('click', function () { show(parseInt(b.dataset.goto, 10), true); }); });
+      // Picking what you need is the whole first step: move on right away.
+      types.forEach(function (t) { t.addEventListener('click', function () { if (current === 1) { setTimeout(function () { show(2, true); }, 150); } }); });
+      show(current, false);
+
       // Client-side validation (the CRM validates again): stop the submit and show what is missing.
       form.addEventListener('submit', function (event) {
         var missingProduct = checked().length === 0;
@@ -299,6 +368,7 @@
           event.preventDefault();
           event.stopPropagation();
           if (missingProduct) {
+            show(2, false);
             err.scrollIntoView({ block: 'center' });
           } else if (missingSlot) {
             slots.scrollIntoView({ block: 'center' });

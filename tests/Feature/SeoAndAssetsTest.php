@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Service;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -11,13 +9,10 @@ use Tests\TestCase;
 
 class SeoAndAssetsTest extends TestCase
 {
-    use RefreshDatabase;
-
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->seed();
         config(['services.crm.base_url' => 'http://crm.test/api/portal/v1', 'services.crm.public_url' => null]);
         Cache::flush();
         Http::fake([
@@ -32,7 +27,7 @@ class SeoAndAssetsTest extends TestCase
     {
         $this->withoutVite();
 
-        foreach (['/en', '/fr', '/ar', '/en/about', '/en/services', '/en/products', '/en/contact'] as $url) {
+        foreach (['/en', '/fr', '/ar', '/en/about', '/en/products', '/en/contact'] as $url) {
             $this->get($url)->assertOk()->assertDontSee('cdn.tailwindcss.com', false);
         }
     }
@@ -80,8 +75,7 @@ class SeoAndAssetsTest extends TestCase
             $this->assertStringContainsString('<loc>'.url("/{$locale}").'</loc>', $xml);
             $this->assertStringContainsString('<loc>'.url("/{$locale}/products/gestcom").'</loc>', $xml);
         }
-        $service = Service::first();
-        $this->assertStringContainsString('<loc>'.url('/en/services/'.$service->slug).'</loc>', $xml);
+        $this->assertStringNotContainsString('/services', $xml);
         $this->assertStringContainsString('hreflang="x-default"', $xml);
         $this->assertStringNotContainsString('/dash', $xml);
         $this->assertStringNotContainsString('/portal', $xml);

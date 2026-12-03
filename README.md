@@ -29,7 +29,7 @@ production, payroll) to Algerian companies. This repository contains the custome
 
 The site is intentionally **thin**. Customers, requests, licences, tickets and invoices all live in the
 **SOFTEL CRM**, a separate application. The website talks to it server-to-server over HTTP and never stores customer
-data in its own database.
+data itself: it has **no local database** (sessions and cache use files).
 
 ## Key features
 
@@ -96,10 +96,9 @@ app/
 └── Support/                          # Formatting and status helpers for views
 bootstrap/app.php                     # Middleware aliases, CRM and portal error rendering
 config/portal.php, config/services.php# Portal prefix, CRM and Google settings
-database/                             # Migrations and seeders (services, testimonials, sessions)
 resources/
 ├── lang/{en,fr,ar}/site.php          # All UI strings
-└── views/                            # layouts, home, products, services, portal, emails, components
+└── views/                            # layouts, home, products, portal, emails, components
 routes/web.php                        # Every route, under /{locale}
 tests/Feature/                        # Site, portal, billing, onboarding and live-CRM tests
 ```
@@ -108,7 +107,7 @@ tests/Feature/                        # Site, portal, billing, onboarding and li
 
 ### Prerequisites
 
-- PHP 8.3+ with the `pdo_sqlite` (or `pdo_mysql`), `mbstring`, `curl`, `dom` and `fileinfo` extensions
+- PHP 8.3+ with the `mbstring`, `curl`, `dom` and `fileinfo` extensions
 - Composer 2
 - A reachable SOFTEL CRM instance and portal API key (only needed for the portal and the live catalogue)
 
@@ -120,10 +119,7 @@ cd softel-website
 
 composer install
 cp .env.example .env
-php artisan key:generate
-
-touch database/database.sqlite      # skip if you use MySQL
-php artisan migrate --seed          # sessions, services, testimonials
+php artisan key:generate            # no database or migrations needed
 ```
 
 > [!IMPORTANT]
@@ -184,7 +180,6 @@ pushes to `main`, for pull requests, and nightly.
 
    ```bash
    composer install --no-dev --optimize-autoloader
-   php artisan migrate --force
    php artisan config:cache && php artisan route:cache && php artisan view:cache
    ```
 

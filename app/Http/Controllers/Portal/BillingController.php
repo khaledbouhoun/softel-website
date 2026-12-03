@@ -40,18 +40,14 @@ class BillingController extends Controller
 
     public function requestRenewal(Request $request, string $locale): RedirectResponse
     {
-        // Price depends on workstations and databases: Softel quotes it, nothing is calculated here.
+        // Softel already knows the customer's Postes / Dossiers and quotes the price; the customer only picks the years.
         $data = $request->validate([
             'years' => ['required', 'integer', 'min:1', 'max:5'],
-            'workstations_count' => ['required', 'integer', 'min:1', 'max:999'],
-            'dossiers_count' => ['required', 'integer', 'min:1', 'max:999'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $this->crm->post('billing/renew', array_filter([
             'years' => (int) $data['years'],
-            'workstations_count' => (int) $data['workstations_count'],
-            'dossiers_count' => (int) $data['dossiers_count'],
             'notes' => $data['notes'] ?? null,
         ], fn ($v) => $v !== null && $v !== ''));
 

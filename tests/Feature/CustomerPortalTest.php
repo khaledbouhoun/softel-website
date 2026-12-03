@@ -6,7 +6,6 @@ use App\Exceptions\CrmApiException;
 use App\Mail\PortalPasswordResetMail;
 use App\Services\CrmPortalClient;
 use GuzzleHttp\Promise\PromiseInterface;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request;
@@ -18,15 +17,12 @@ use Tests\TestCase;
 
 class CustomerPortalTest extends TestCase
 {
-    use RefreshDatabase;
-
     private const BASE = 'http://crm.test/api/portal/v1/';
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->seed();
         config([
             'services.crm.base_url' => 'http://crm.test/api/portal/v1',
             'services.crm.key' => 'secret-service-key',
@@ -181,7 +177,6 @@ class CustomerPortalTest extends TestCase
         $this->assertSame('tok-123', session('portal.token'));
         $this->assertSame('Amine B', session('portal.account.name'));
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/auth/login') && $r['email'] === 'amine@example.dz' && $r->hasHeader('X-Portal-Key', 'secret-service-key'));
-        $this->assertDatabaseCount('leads', 0);
     }
 
     public function test_sign_in_with_carried_product_and_type_goes_to_request_form(): void
@@ -346,7 +341,6 @@ class CustomerPortalTest extends TestCase
         Http::assertSent(fn (Request $r) => $r->method() === 'POST' && str_ends_with($r->url(), '/requests')
             && $r['product_id'] === 7 && $r['slot_start'] === $data['slot_start'] && $r['source'] === 'website'
             && $r->hasHeader('Authorization', 'Bearer customer-token'));
-        $this->assertDatabaseCount('leads', 0);
     }
 
     public function test_quotation_requests_do_not_send_a_slot(): void
@@ -533,6 +527,21 @@ class CustomerPortalTest extends TestCase
         ]);
 
         $this->withSession($this->signedIn())->get('/en/dash/products')->assertOk()->assertSee('User guide')->assertSee('guide.pdf', false);
+    }
+
+    public function test_products_page_shows_the_licensed_plan_variant_modules_and_addons(): void
+    {
+        $this->fakeCrm([
+            'products' => $this->ok([['id' => 7, 'name' => 'GESTCOM', 'description' => 'ERP', 'configuration' => [
+                'plan' => 'standard', 'plan_name' => 'Standard', 'plan_name_i18n' => ['en' => 'Standard'], 'variants' => ['B'],
+                'modules' => [['code' => 'achat', 'name' => 'Purchasing', 'name_i18n' => ['en' => 'Purchasing'], 'level' => 'standard', 'variants' => ['B']]],
+                'addons' => [['code' => 'importation', 'name' => 'Import', 'name_i18n' => ['en' => 'Import'], 'level' => null, 'variants' => ['B']]],
+            ]]]),
+            'resources' => $this->ok([]),
+        ]);
+
+        $this->withSession($this->signedIn())->get('/en/dash/products')->assertOk()
+            ->assertSee('Your licence')->assertSee('Standard')->assertSee('Purchasing')->assertSee('Import')->assertSee('data-licence', false);
     }
 
     public function test_dashboard_renders_overview(): void

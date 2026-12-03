@@ -13,6 +13,8 @@ class Product
      * @param  array<string, string>  $summary
      * @param  array<string, string>  $description
      * @param  array<string, array<int, string>>  $tech_stack
+     * @param  array<int, array<string, mixed>>  $plans  configurable plans (Basic / Standard / Full...) with their module rules
+     * @param  array<int, array<string, mixed>>  $modules  modules and add-ons the plans pick from
      */
     public function __construct(
         public readonly ?int $id,
@@ -23,6 +25,8 @@ class Product
         public readonly array $description,
         public readonly array $tech_stack,
         public readonly int $sort_order = 0,
+        public readonly array $plans = [],
+        public readonly array $modules = [],
     ) {}
 
     /** @param  array<string, mixed>  $data  one item of GET /api/public/v1/products */
@@ -45,7 +49,39 @@ class Product
             description: (array) ($data['description'] ?? []),
             tech_stack: (array) ($data['tech_stack'] ?? []),
             sort_order: (int) ($data['sort_order'] ?? 0),
+            plans: array_values(array_filter((array) ($data['plans'] ?? []), 'is_array')),
+            modules: array_values(array_filter((array) ($data['modules'] ?? []), 'is_array')),
         );
+    }
+
+    public function hasPlans(): bool
+    {
+        return $this->plans !== [];
+    }
+
+    /**
+     * Localized label of a plan or module item returned by the CRM ({name, name_i18n: {ar,fr,en}}).
+     *
+     * @param  array<string, mixed>  $item
+     */
+    public static function itemName(array $item, ?string $locale = null): string
+    {
+        $locale = $locale ?: app()->getLocale();
+        $i18n = (array) ($item['name_i18n'] ?? []);
+
+        return (string) ($i18n[$locale] ?? $item['name'] ?? $i18n['en'] ?? $item['code'] ?? '');
+    }
+
+    /** Display name of a module/add-on code of this product. */
+    public function moduleName(string $code, ?string $locale = null): string
+    {
+        foreach ($this->modules as $module) {
+            if (($module['code'] ?? null) === $code) {
+                return self::itemName($module, $locale);
+            }
+        }
+
+        return $code;
     }
 
     public function getLocalized(string $field, ?string $locale = null): string

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Service;
 use App\Services\CrmPublicClient;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -24,14 +23,10 @@ class SitemapController extends Controller
             $pages = [
                 ['home', []],
                 ['about', []],
-                ['services.index', []],
                 ['products.index', []],
                 ['contact.create', []],
             ];
 
-            foreach (Service::orderBy('sort_order')->pluck('slug') as $slug) {
-                $pages[] = ['services.show', ['service' => $slug]];
-            }
 
             try {
                 foreach ($catalog->products() as $product) {

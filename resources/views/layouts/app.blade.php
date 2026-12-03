@@ -177,9 +177,8 @@
     $navItems = [
       ['href' => route('home', $currentLocale), 'label' => __('site.nav_home'), 'active' => request()->routeIs('home')],
       ['href' => route('about', $currentLocale), 'label' => __('site.nav_about'), 'active' => request()->routeIs('about')],
-      ['href' => route('services.index', $currentLocale), 'label' => __('site.nav_services'), 'active' => request()->routeIs('services.*')],
-      ['href' => route('home', $currentLocale) . '#solutions', 'label' => __('site.nav_solutions'), 'active' => false],
       ['href' => route('products.index', $currentLocale), 'label' => __('site.nav_products'), 'active' => request()->routeIs('products.*')],
+      ['href' => route('news.index', $currentLocale), 'label' => __('site.nav_news'), 'active' => request()->routeIs('news.*')],
       ['href' => route('contact.create', $currentLocale), 'label' => __('site.nav_contact'), 'active' => request()->routeIs('contact.*')],
       ['href' => route('portal.dashboard', $currentLocale), 'label' => __('site.portal_nav_area'), 'active' => request()->routeIs('portal.*')],
     ];
@@ -367,11 +366,6 @@
             </a>
           </li>
           <li>
-            <a href="{{ route('services.index', $currentLocale) }}" class="hover:text-[#009EE0] transition-colors">
-              {{ __('site.nav_services') }}
-            </a>
-          </li>
-          <li>
             <a href="{{ route('home', $currentLocale) }}#solutions" class="hover:text-[#009EE0] transition-colors">
               {{ __('site.nav_solutions') }}
             </a>
@@ -379,6 +373,11 @@
           <li>
             <a href="{{ route('products.index', $currentLocale) }}" class="hover:text-[#009EE0] transition-colors">
               {{ __('site.nav_products') }}
+            </a>
+          </li>
+          <li>
+            <a href="{{ route('news.index', $currentLocale) }}" class="hover:text-[#009EE0] transition-colors">
+              {{ __('site.nav_news') }}
             </a>
           </li>
           <li>
@@ -394,25 +393,25 @@
         <h3 class="text-white font-bold text-base mb-4 tracking-wide">{{ __('site.footer_services') }}</h3>
         <ul class="space-y-2.5 text-sm text-gray-400">
           <li>
-            <a href="{{ route('services.show', [$currentLocale, 'development']) }}"
+            <a href="{{ route('about', $currentLocale) }}"
               class="hover:text-[#009EE0] transition-colors">
               {{ __('site.about_pillar1_title') }}
             </a>
           </li>
           <li>
-            <a href="{{ route('services.show', [$currentLocale, 'consulting-support']) }}"
+            <a href="{{ route('about', $currentLocale) }}"
               class="hover:text-[#009EE0] transition-colors">
               {{ __('site.about_pillar2_title') }}
             </a>
           </li>
           <li>
-            <a href="{{ route('services.show', [$currentLocale, 'training']) }}"
+            <a href="{{ route('about', $currentLocale) }}"
               class="hover:text-[#009EE0] transition-colors">
               {{ __('site.about_pillar3_title') }}
             </a>
           </li>
           <li>
-            <a href="{{ route('services.show', [$currentLocale, 'after-sales-support']) }}"
+            <a href="{{ route('about', $currentLocale) }}"
               class="hover:text-[#009EE0] transition-colors">
               {{ __('site.about_pillar4_title') }}
             </a>
