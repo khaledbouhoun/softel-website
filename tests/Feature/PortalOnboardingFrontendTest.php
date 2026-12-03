@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Services\CrmPortalClient;
 use GuzzleHttp\Promise\PromiseInterface;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
@@ -18,15 +17,12 @@ use Tests\TestCase;
 /** Portal screens built on the CRM Module 5 API: onboarding, request form, profile, downloads, chat. */
 class PortalOnboardingFrontendTest extends TestCase
 {
-    use RefreshDatabase;
-
     private const BASE = 'http://crm.test/api/portal/v1/';
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->seed();
         config(['services.crm.base_url' => 'http://crm.test/api/portal/v1', 'services.crm.key' => 'secret-service-key', 'services.crm.timeout' => 5]);
         RateLimiter::clear('login');
         Cache::flush();

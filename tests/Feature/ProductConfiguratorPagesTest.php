@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -11,8 +10,6 @@ use Tests\TestCase;
 /** Plans / modules stay internal (the public page is a simple presentation) and the customer's exact licence in the portal (data comes from the CRM API). */
 class ProductConfiguratorPagesTest extends TestCase
 {
-    use RefreshDatabase;
-
     /** @return array<string, mixed> */
     private static function gestcom(): array
     {
@@ -57,7 +54,6 @@ class ProductConfiguratorPagesTest extends TestCase
     {
         config(['services.crm.base_url' => 'http://crm.test/api/portal/v1', 'services.crm.public_url' => null]);
         Cache::flush();
-        $this->seed();
         Http::fake(['*/api/public/v1/products*' => Http::response(['success' => true, 'message' => 'OK', 'data' => self::gestcom()])]);
 
         $this->get('/en/products/gestcom')->assertOk()

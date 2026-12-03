@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
@@ -11,15 +10,12 @@ use Tests\TestCase;
 
 class PortalBillingTest extends TestCase
 {
-    use RefreshDatabase;
-
     private const BASE = 'http://crm.test/api/portal/v1/';
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->seed();
         config([
             'services.crm.base_url' => 'http://crm.test/api/portal/v1',
             'services.crm.key' => 'secret-service-key',

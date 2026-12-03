@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
@@ -11,8 +10,6 @@ use Tests\TestCase;
 
 class NewsPagesTest extends TestCase
 {
-    use RefreshDatabase;
-
     /** @var array<int, array<string, mixed>> */
     private array $posts = [];
 
@@ -23,7 +20,6 @@ class NewsPagesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed();
         config(['services.crm.base_url' => 'http://crm.test/api/portal/v1', 'services.crm.public_url' => null]);
         Cache::flush();
 

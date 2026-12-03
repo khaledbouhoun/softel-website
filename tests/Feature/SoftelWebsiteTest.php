@@ -3,26 +3,19 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
-use App\Models\Service;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class SoftelWebsiteTest extends TestCase
 {
-    use RefreshDatabase;
-
     protected function setUp(): void
     {
         parent::setUp();
 
-        // Services and testimonials still live in this site's database; products come from the CRM public API.
-        $this->seed();
-
+        // No local database: every page is static or powered by the CRM API.
         config(['services.crm.base_url' => 'http://crm.test/api/portal/v1', 'services.crm.public_url' => null]);
         Cache::flush();
         $this->catalogue = self::defaultCatalogue();
@@ -216,8 +209,6 @@ class SoftelWebsiteTest extends TestCase
 
     public function test_products_come_from_the_crm_public_api_not_the_local_database(): void
     {
-        $this->assertFalse(Schema::hasTable('products'), 'The local products table must be gone');
-
         $this->get('/en/products')->assertOk()->assertSee('GESTCOM — Commercial Management');
         Http::assertSent(fn (Request $r) => $r->url() === 'http://crm.test/api/public/v1/products' && ! $r->hasHeader('Authorization') && ! $r->hasHeader('X-Portal-Key'));
     }
@@ -330,8 +321,6 @@ class SoftelWebsiteTest extends TestCase
     {
         $this->post('/en/contact', ['name' => 'Karim', 'email' => 'k@example.dz', 'message' => 'Hi'])
             ->assertRedirect(route('portal.register', 'en'));
-
-        $this->assertDatabaseCount('leads', 0);
     }
 
     public function test_product_detail_page_renders_product_specific_whatsapp_cta_and_phone_link(): void

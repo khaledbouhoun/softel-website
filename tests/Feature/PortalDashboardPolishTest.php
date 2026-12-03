@@ -2,21 +2,17 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class PortalDashboardPolishTest extends TestCase
 {
-    use RefreshDatabase;
-
     private const BASE = 'http://crm.test/api/portal/v1/';
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->seed();
         config([
             'services.crm.base_url' => 'http://crm.test/api/portal/v1',
             'services.crm.key' => 'secret-service-key',
