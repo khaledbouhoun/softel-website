@@ -19,7 +19,7 @@ return [
   'hero_intro' => 'SOFTEL is an Algerian software development company specializing in business, industrial and educational software solutions. Since 2010, we have been helping organizations digitize their processes through reliable, practical and efficient software solutions.',
   'hero_cta' => 'Discover Our Solutions',
   'hero_cta_secondary' => 'Contact Us',
-  'hero_stat_experience' => '15+ Years Experience',
+  'hero_stat_experience' => '16+ Years Experience',
   'hero_stat_software' => 'Business & Industrial Software',
   'hero_stat_education' => 'Education & School Solutions',
   'hero_stat_engineering' => '100% Algerian Engineering',
