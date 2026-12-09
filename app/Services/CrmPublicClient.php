@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Controllers\NewsImageController;
 use App\Models\NewsPost;
 use App\Models\Product;
 use Illuminate\Http\Client\ConnectionException;
@@ -125,7 +126,7 @@ class CrmPublicClient
     {
         $base = $this->baseUrl();
 
-        if ($base === null || ! preg_match('/^'.\App\Http\Controllers\NewsImageController::PATTERN.'$/', $file)) {
+        if ($base === null || ! preg_match('/^'.NewsImageController::PATTERN.'$/', $file)) {
             return null;
         }
 
