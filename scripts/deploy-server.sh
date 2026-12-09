@@ -74,9 +74,10 @@ fi
 chmod -R ug+rw storage bootstrap/cache
 
 # Retain the ten latest local recovery points.
-mapfile -t backups < <(find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' | sort -nr | awk 'NR > 10 {print $2}')
-if (( ${#backups[@]} )); then
-    rm -rf -- "${backups[@]}"
-fi
+# (No process substitution: the host has no /dev/fd.)
+find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' | sort -nr | awk 'NR > 10 {print $2}' |
+    while IFS= read -r old_backup; do
+        rm -rf -- "$old_backup"
+    done
 
 echo "Deployment complete: $DEPLOY_COMMIT"
