@@ -1,0 +1,101 @@
+name: Deploy
+
+# Push to main -> test -> build assets -> deploy to the cPanel server over SSH.
+# Server steps live in scripts/deploy-server.sh (mirrors DEPLOYMENT_GUIDE.md section 5).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (PHP 8.3, same as server)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.3'
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite
+          coverage: none
+
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test
+
+  deploy:
+    name: Build and deploy
+    needs: test
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The server has no Node.js, so the frontend is built here.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CONF
+          Host softel
+            HostName $SSH_HOST
+            User $SSH_USER
+            Port ${SSH_PORT:-22}
+            IdentityFile ~/.ssh/id_deploy
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+          CONF
+          ssh softel 'echo connected as $(whoami)'
+
+      - name: Upload built assets
+        run: |
+          tar czf - -C public build | ssh softel \
+            'rm -rf ~/web-build-new && mkdir ~/web-build-new && tar xzf - -C ~/web-build-new --strip-components=1'
+
+      - name: Deploy on server
+        run: ssh softel 'bash -s' -- "${{ github.sha }}" < scripts/deploy-server.sh
+
+      - name: Smoke test
+        run: |
+          fail=0
+          check() { # url expected_code
+            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 5 --retry-all-errors "$1")
+            echo "$code $1 (expected $2)"
+            [ "$code" = "$2" ] || fail=1
+          }
+          check https://softel.dz 302
+          check https://softel.dz/en 200
+          check https://softel.dz/fr 200
+          check https://softel.dz/ar 200
+          check https://softel.dz/sitemap.xml 200
+          check https://softel.dz/robots.txt 200
+          exit $fail
