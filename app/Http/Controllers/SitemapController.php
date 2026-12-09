@@ -27,7 +27,6 @@ class SitemapController extends Controller
                 ['contact.create', []],
             ];
 
-
             try {
                 foreach ($catalog->products() as $product) {
                     $pages[] = ['products.show', ['slug' => $product->slug]];
