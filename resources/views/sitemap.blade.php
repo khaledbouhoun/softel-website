@@ -11,4 +11,9 @@
   </url>
 @endforeach
 @endforeach
+@foreach ($singlePages ?? [] as $name)
+  <url>
+    <loc>{{ route($name) }}</loc>
+  </url>
+@endforeach
 </urlset>

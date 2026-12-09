@@ -219,6 +219,7 @@
       {{-- Right Actions: Language Selector, Theme Switcher & CTA --}}
       <div class="hidden sm:flex items-center gap-3">
         {{-- Language Selector --}}
+        @unless ($singleLocalePage ?? false)
         <div
           class="flex items-center bg-gray-100 dark:bg-[#111820] p-1 rounded-lg text-xs font-bold border border-[#E2E8F0] dark:border-[#26313C]">
           @foreach (['en' => 'EN', 'fr' => 'FR', 'ar' => 'عربي'] as $code => $label)
@@ -234,6 +235,7 @@
             </a>
           @endforeach
         </div>
+        @endunless
 
         {{-- Theme Switch Button (Desktop) --}}
         <button type="button" onclick="toggleTheme()"
@@ -263,6 +265,7 @@
       {{-- Mobile Actions --}}
       <div class="flex items-center gap-2 md:hidden">
         {{-- Language Switcher Compact on Mobile --}}
+        @unless ($singleLocalePage ?? false)
         <div
           class="flex bg-gray-100 dark:bg-[#111820] p-0.5 rounded text-xs font-semibold border border-[#E2E8F0] dark:border-[#26313C]">
           @foreach (['en' => 'EN', 'fr' => 'FR', 'ar' => 'عر'] as $code => $label)
@@ -278,6 +281,7 @@
             </a>
           @endforeach
         </div>
+        @endunless
 
         {{-- Theme Switch Button (Mobile) --}}
         <button type="button" onclick="toggleTheme()"

@@ -6,7 +6,13 @@
   $seoRoute = request()->route();
   $seoRouteName = $seoRoute?->getName();
   $seoParams = $seoRoute?->parameters() ?? [];
-  $seoUrlFor = function (string $locale) use ($seoRouteName, $seoParams) {
+  // Single-language pages (e.g. /parentapp) have no localized siblings: no hreflang alternates.
+  $seoSingleLocale = $singleLocalePage ?? false;
+  $seoUrlFor = function (string $locale) use ($seoRouteName, $seoParams, $seoSingleLocale) {
+      if ($seoSingleLocale && $seoRouteName) {
+          return route($seoRouteName, $seoParams);
+      }
+
       return $seoRouteName
           ? route($seoRouteName, array_merge($seoParams, ['locale' => $locale]))
           : url('/'.$locale);
@@ -27,10 +33,12 @@
   <meta name="description" content="{{ $seoDescription }}">
 @if ($seoIndexable)
   <link rel="canonical" href="{{ $seoCanonical }}">
+@unless ($seoSingleLocale)
 @foreach ($seoLocales as $seoLocale => $seoOg)
   <link rel="alternate" hreflang="{{ $seoLocale }}" href="{{ $seoUrlFor($seoLocale) }}">
 @endforeach
   <link rel="alternate" hreflang="x-default" href="{{ $seoUrlFor(config('app.fallback_locale', 'en')) }}">
+@endunless
 @else
   <meta name="robots" content="noindex, nofollow">
 @endif
@@ -40,7 +48,7 @@
   <meta property="og:description" content="{{ $seoDescription }}">
   <meta property="og:url" content="{{ $seoCanonical }}">
   <meta property="og:locale" content="{{ $seoLocales[$currentLocale] ?? 'en_US' }}">
-@foreach ($seoLocales as $seoLocale => $seoOg)
+@foreach ($seoSingleLocale ? [] : $seoLocales as $seoLocale => $seoOg)
 @if ($seoLocale !== $currentLocale)
   <meta property="og:locale:alternate" content="{{ $seoOg }}">
 @endif

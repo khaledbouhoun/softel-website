@@ -4,6 +4,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewsImageController;
+use App\Http\Controllers\ParentAppController;
 use App\Http\Controllers\Portal\AccountController;
 use App\Http\Controllers\Portal\AuthController;
 use App\Http\Controllers\Portal\BillingController;
@@ -19,6 +20,9 @@ Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 // News images (fetched from the CRM server-side, see NewsImageController)
 Route::get('/media/news/{file}', NewsImageController::class)->where('file', NewsImageController::PATTERN)->name('news.image');
+
+// Parent App (فضاء الولي) landing page: Arabic only, so it lives outside the {locale} group.
+Route::get('/parentapp', [ParentAppController::class, 'index'])->name('parentapp');
 
 // Redirect root to default locale
 Route::get('/', function () {

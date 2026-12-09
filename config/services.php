@@ -60,4 +60,9 @@ return [
         'news_cache_ttl' => (int) env('CRM_NEWS_CACHE_TTL', 120),
     ],
 
+    // Public download link for the Parent App (فضاء الولي) Android APK. Empty = "coming soon".
+    'parentapp' => [
+        'apk_url' => env('PARENT_APP_APK_URL'),
+    ],
+
 ];

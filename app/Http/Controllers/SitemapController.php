@@ -35,7 +35,10 @@ class SitemapController extends Controller
                 // CRM unavailable: publish the rest of the sitemap rather than failing.
             }
 
-            return view('sitemap', ['pages' => $pages, 'locales' => self::LOCALES])->render();
+            // Single-language pages, listed once without hreflang alternates.
+            $singlePages = ['parentapp'];
+
+            return view('sitemap', ['pages' => $pages, 'singlePages' => $singlePages, 'locales' => self::LOCALES])->render();
         });
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
