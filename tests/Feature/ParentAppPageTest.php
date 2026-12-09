@@ -28,7 +28,7 @@ class ParentAppPageTest extends TestCase
         $response->assertSee('<html lang="ar" dir="rtl"', false);
         $response->assertSee('تابعوا مسار أبنائكم الدراسي');
         $response->assertSee('images/parentapp/fdaa-awliya.png');
-        $response->assertSee('images/parentapp/02-activation.png');
+        $response->assertSee('images/parentapp/home-light.webp');
         $response->assertSee('يتطلب رمز تفعيل مُسلَّماً من المؤسسة التعليمية.');
         $response->assertSee('data-parent-apk="disabled"', false);
         $response->assertDontSee('data-parent-apk="active"', false);

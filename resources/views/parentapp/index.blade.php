@@ -34,11 +34,15 @@
       ['ابدأ المتابعة', 'اختاروا ملف الابن واطّلعوا على آخر المعلومات.'],
     ];
 
+    // Real app screenshots; personal data (names, school, contact details) is blurred.
     $screens = [
-      ['01-splash.png', 'شاشة البداية'],
-      ['02-activation.png', 'تفعيل الحساب'],
-      ['03-activation-help.png', 'مساعدة رمز التفعيل'],
-      ['04-activation-dark.png', 'الوضع الداكن'],
+      ['splash.webp', 'شاشة البداية'],
+      ['home-light.webp', 'الصفحة الرئيسية'],
+      ['quran.webp', 'متابعة حفظ القرآن'],
+      ['results.webp', 'النتائج والمعدلات'],
+      ['absences.webp', 'تقويم الغيابات'],
+      ['home-girl-dark.webp', 'ملف ابن آخر'],
+      ['home-dark.webp', 'الوضع الداكن'],
     ];
 
     $codeSources = [
@@ -90,7 +94,7 @@
     .pa-note svg { width:1rem; height:1rem; color:var(--pa-gold); }
     .pa-phone-wrap { position:relative; width:100%; max-width:19rem; margin:0 auto; }
     .pa-phone { border:10px solid #093F31; background:#093F31; border-radius:42px; box-shadow:0 24px 60px rgba(9,63,49,.3); }
-    .pa-phone img { display:block; width:100%; border-radius:32px; }
+    .pa-phone img { display:block; width:100%; height:auto; border-radius:32px; }
 
     /* Buttons */
     .pa-btn { display:inline-flex; align-items:center; justify-content:center; gap:.75rem; height:56px; padding:0 1.75rem; border-radius:14px; font-size:1.0625rem; font-weight:800; color:#fff; text-decoration:none;
@@ -120,7 +124,7 @@
     /* Gallery */
     .pa-gallery { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
     .pa-shot { margin:0; padding:.75rem; overflow:hidden; }
-    .pa-shot img { display:block; width:100%; aspect-ratio:9/19; object-fit:cover; object-position:top; border-radius:14px; }
+    .pa-shot img { display:block; width:100%; height:auto; aspect-ratio:9/19; object-fit:cover; object-position:top; border-radius:14px; }
     .pa-shot figcaption { padding-top:.75rem; text-align:center; font-size:.875rem; font-weight:700; }
 
     /* Activation code */
@@ -203,7 +207,7 @@
         <div class="pa-phone-wrap">
           <div class="pa-ring" style="inset:-2.5rem"></div>
           <div class="pa-phone">
-            <img src="{{ asset('images/parentapp/02-activation.png') }}" alt="شاشة تفعيل الحساب في تطبيق فضاء الولي">
+            <img src="{{ asset('images/parentapp/home-light.webp') }}" alt="الصفحة الرئيسية في تطبيق فضاء الولي" width="540" height="1099">
           </div>
         </div>
       </div>
@@ -259,7 +263,7 @@
         <div class="pa-grid pa-gallery">
           @foreach ($screens as [$image, $label])
             <figure class="pa-card pa-shot">
-              <img src="{{ asset('images/parentapp/'.$image) }}" alt="{{ $label }} في تطبيق فضاء الولي" loading="lazy">
+              <img src="{{ asset('images/parentapp/'.$image) }}" alt="{{ $label }} في تطبيق فضاء الولي" width="540" height="1099" loading="lazy">
               <figcaption>{{ $label }}</figcaption>
             </figure>
           @endforeach
