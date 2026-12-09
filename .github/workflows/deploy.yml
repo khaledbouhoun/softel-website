@@ -49,17 +49,16 @@ jobs:
     environment:
       name: production
       url: https://softel.dz
-    if: >-
-      ${{ secrets.SSH_PRIVATE_KEY != '' &&
-          secrets.SSH_HOST != '' &&
-          secrets.SSH_USER != '' &&
-          secrets.SSH_KNOWN_HOSTS != '' }}
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_PORT: ${{ secrets.SSH_PORT || '5804' }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
 
     steps:
       - name: Configure SSH
-        env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        if: env.SSH_PRIVATE_KEY != '' && env.SSH_HOST != '' && env.SSH_USER != '' && env.SSH_KNOWN_HOSTS != ''
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
@@ -67,10 +66,8 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
       - name: Deploy tested commit
+        if: env.SSH_PRIVATE_KEY != '' && env.SSH_HOST != '' && env.SSH_USER != '' && env.SSH_KNOWN_HOSTS != ''
         env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_PORT: ${{ secrets.SSH_PORT || '5804' }}
-          SSH_USER: ${{ secrets.SSH_USER }}
           DEPLOY_SHA: ${{ github.sha }}
         run: |
           ssh -i ~/.ssh/deploy_key \
@@ -81,6 +78,7 @@ jobs:
             "cd /home/softel/softel-website && git fetch origin main && git show '$DEPLOY_SHA:scripts/deploy-server.sh' > /tmp/softel-deploy-$DEPLOY_SHA.sh && bash /tmp/softel-deploy-$DEPLOY_SHA.sh '$DEPLOY_SHA'"
 
       - name: Smoke test the live site
+        if: env.SSH_PRIVATE_KEY != '' && env.SSH_HOST != '' && env.SSH_USER != '' && env.SSH_KNOWN_HOSTS != ''
         run: |
           for path in / /en /fr /ar /sitemap.xml /robots.txt; do
             curl --fail --location --silent --show-error --max-time 30 "https://softel.dz$path" > /dev/null
