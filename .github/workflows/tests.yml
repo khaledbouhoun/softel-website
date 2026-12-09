@@ -46,6 +46,9 @@ jobs:
       - name: Generate app key
         run: php artisan key:generate
 
+      - name: Configure Vite for view tests
+        run: printf 'http://localhost:5173\n' > public/hot
+
       - name: Execute tests
         run: php artisan test
 
