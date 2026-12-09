@@ -20,10 +20,9 @@ rollback_hint() {
 }
 trap rollback_hint ERR
 
-command -v rsync >/dev/null || {
-    echo "rsync is required on the server to deploy public files safely." >&2
-    exit 1
-}
+if ! command -v rsync >/dev/null; then
+    echo "rsync not found: public files will be copied with tar (old files are not removed)." >&2
+fi
 
 mkdir -p "$backup_dir"
 
@@ -53,13 +52,24 @@ php artisan view:cache
 
 # The server uses a custom front controller and Apache configuration. Keep them,
 # along with ACME validation and the CRM symlink, while updating site assets.
-rsync -a --delete \
-    --exclude=".htaccess" \
-    --exclude=".user.ini" \
-    --exclude=".well-known" \
-    --exclude="crm" \
-    --exclude="index.php" \
-    "$APP_ROOT/public/" "$WEB_ROOT/"
+if command -v rsync >/dev/null; then
+    rsync -a --delete \
+        --exclude=".htaccess" \
+        --exclude=".user.ini" \
+        --exclude=".well-known" \
+        --exclude="crm" \
+        --exclude="index.php" \
+        "$APP_ROOT/public/" "$WEB_ROOT/"
+else
+    # Fallback without rsync: same exclusions, but stale files in $WEB_ROOT are kept.
+    tar -C "$APP_ROOT/public" \
+        --exclude="./.htaccess" \
+        --exclude="./.user.ini" \
+        --exclude="./.well-known" \
+        --exclude="./crm" \
+        --exclude="./index.php" \
+        -cf - . | tar -C "$WEB_ROOT" -xf -
+fi
 
 chmod -R ug+rw storage bootstrap/cache
 
