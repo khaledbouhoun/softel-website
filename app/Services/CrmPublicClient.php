@@ -26,20 +26,15 @@ class CrmPublicClient
 
     private const NEWS_DOWN_KEY = 'public_news_down';
 
+    private const CATALOGUE_DOWN_KEY = 'public_products_down';
+
     /** @return Collection<int, Product> sorted as the CRM sorts them (sort_order) */
     public function products(): Collection
     {
-        $key = $this->catalogueKey(self::LIST_KEY);
-        $items = Cache::get($key);
+        $items = $this->cachedCatalogue(self::LIST_KEY, 'products');
 
         if ($items === null) {
-            $items = $this->fetch('products');
-
-            if ($items === null) {
-                return collect();
-            }
-
-            Cache::put($key, $items, $this->ttl());
+            return collect();
         }
 
         return collect($items)->map(fn ($item) => Product::fromApi((array) $item))->values();
@@ -51,17 +46,10 @@ class CrmPublicClient
             return null;
         }
 
-        $key = $this->catalogueKey('public_product.'.$slug);
-        $item = Cache::get($key);
+        $item = $this->cachedCatalogue('public_product.'.$slug, 'products/'.$slug);
 
         if ($item === null) {
-            $item = $this->fetch('products/'.$slug);
-
-            if ($item === null) {
-                return null;
-            }
-
-            Cache::put($key, $item, $this->ttl());
+            return null;
         }
 
         return Product::fromApi((array) $item);
@@ -154,6 +142,39 @@ class CrmPublicClient
         Cache::forever(self::VERSION_KEY, $this->catalogueVersion() + 1);
     }
 
+    /**
+     * Cached catalogue entry. When the CRM is slow or down, the last good copy (kept a week, across flushes)
+     * is served and the CRM is left alone for 30 s, so an outage never ties up the website's PHP workers.
+     *
+     * @return array<mixed>|null
+     */
+    private function cachedCatalogue(string $name, string $path): ?array
+    {
+        $key = $this->catalogueKey($name);
+        $data = Cache::get($key);
+
+        if ($data !== null) {
+            return $data;
+        }
+
+        $data = Cache::has(self::CATALOGUE_DOWN_KEY) ? null : $this->fetch($path, $notFound);
+
+        if ($data !== null) {
+            Cache::put($key, $data, $this->ttl());
+            Cache::put($name.'.stale', $data, 604800);
+
+            return $data;
+        }
+
+        if ($notFound ?? false) {
+            return null; // the CRM answered: really gone, never resurrect a stale copy
+        }
+
+        Cache::put(self::CATALOGUE_DOWN_KEY, true, 30);
+
+        return Cache::get($name.'.stale');
+    }
+
     private function catalogueVersion(): int
     {
         return (int) Cache::get(self::VERSION_KEY, 0);
@@ -165,8 +186,9 @@ class CrmPublicClient
     }
 
     /** @return array<mixed>|null decoded "data" or null when unavailable / not found */
-    private function fetch(string $path): ?array
+    private function fetch(string $path, ?bool &$notFound = null): ?array
     {
+        $notFound = false;
         $base = $this->baseUrl();
 
         if ($base === null) {
@@ -176,9 +198,13 @@ class CrmPublicClient
         }
 
         try {
-            $response = Http::acceptJson()->timeout((int) config('services.crm.timeout', 10))->get($base.'/'.$path);
+            // Short: a slow CRM must not hold a website worker (a stale copy is served instead).
+            $timeout = min((int) config('services.crm.timeout', 10), 5);
+            $response = Http::acceptJson()->connectTimeout(3)->timeout($timeout)->get($base.'/'.$path);
 
             if ($response->status() === 404) {
+                $notFound = true;
+
                 return null;
             }
 
