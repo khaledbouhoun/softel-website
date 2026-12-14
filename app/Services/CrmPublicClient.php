@@ -21,12 +21,16 @@ class CrmPublicClient
 {
     public const LIST_KEY = 'public_products';
 
+    /** Bumped by forget(): every catalogue cache key embeds it, so one bump drops the list and every product. */
+    public const VERSION_KEY = 'public_products.version';
+
     private const NEWS_DOWN_KEY = 'public_news_down';
 
     /** @return Collection<int, Product> sorted as the CRM sorts them (sort_order) */
     public function products(): Collection
     {
-        $items = Cache::get(self::LIST_KEY);
+        $key = $this->catalogueKey(self::LIST_KEY);
+        $items = Cache::get($key);
 
         if ($items === null) {
             $items = $this->fetch('products');
@@ -35,7 +39,7 @@ class CrmPublicClient
                 return collect();
             }
 
-            Cache::put(self::LIST_KEY, $items, $this->ttl());
+            Cache::put($key, $items, $this->ttl());
         }
 
         return collect($items)->map(fn ($item) => Product::fromApi((array) $item))->values();
@@ -47,7 +51,7 @@ class CrmPublicClient
             return null;
         }
 
-        $key = 'public_product.'.$slug;
+        $key = $this->catalogueKey('public_product.'.$slug);
         $item = Cache::get($key);
 
         if ($item === null) {
@@ -144,10 +148,20 @@ class CrmPublicClient
         }
     }
 
-    /** Drops the cached catalogue (e.g. after the CRM changed it). */
+    /** Drops the cached catalogue, list and every product page (called when the CRM reports a change). */
     public function forget(): void
     {
-        Cache::forget(self::LIST_KEY);
+        Cache::forever(self::VERSION_KEY, $this->catalogueVersion() + 1);
+    }
+
+    private function catalogueVersion(): int
+    {
+        return (int) Cache::get(self::VERSION_KEY, 0);
+    }
+
+    private function catalogueKey(string $key): string
+    {
+        return $key.'.v'.$this->catalogueVersion();
     }
 
     /** @return array<mixed>|null decoded "data" or null when unavailable / not found */
