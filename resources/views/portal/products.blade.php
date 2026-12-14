@@ -4,9 +4,10 @@
   <div class="grid gap-5 md:grid-cols-2" data-animate-children="fade-up" data-stagger="70">
     @forelse ($products as $product)
       <article class="mx-card rounded-2xl border border-[#E2E8F0] dark:border-[#26313C] bg-white dark:bg-[#111820] p-5">
-        <h2 class="text-lg font-extrabold">{{ $product['name'] }}</h2>
-        @if (! empty($product['description']))
-          <p class="mt-1 text-sm text-[#475569] dark:text-[#94A3B8]">{{ $product['description'] }}</p>
+        @php $summary = (string) (($product['summary'] ?? [])[$currentLocale] ?? ''); @endphp
+        <h2 class="text-lg font-extrabold">{{ ($product['title'] ?? [])[$currentLocale] ?? $product['name'] }}</h2>
+        @if ($summary !== '')
+          <p class="mt-1 text-sm text-[#475569] dark:text-[#94A3B8]">{{ $summary }}</p>
         @endif
         @if (! empty($product['configuration']))
           @include('portal.partials.product-licence', ['configuration' => $product['configuration']])

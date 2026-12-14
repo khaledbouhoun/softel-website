@@ -78,8 +78,14 @@ class BookingController extends Controller
                     unset($errors['starts_at']);
                 }
 
-                return back()->withInput($request->except('slot_start'))
-                    ->withErrors($errors ?: ['product_ids' => __('site.portal_generic_error')]);
+                // A refusal not tied to a field is not a product problem: keep the
+                // customer on the last step with their choices and show why.
+                if ($errors === []) {
+                    return back()->withInput()->with('portal_error', $e->getMessage() ?: __('site.portal_generic_error'));
+                }
+
+                return back()->withInput(isset($errors['slot_start']) ? $request->except('slot_start') : $request->all())
+                    ->withErrors($errors);
             }
             throw $e;
         }

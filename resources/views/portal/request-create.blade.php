@@ -107,8 +107,9 @@
                       <input type="checkbox" name="product_ids[]" value="{{ $p['id'] }}" data-exclusive="{{ implode(',', (array) ($p['exclusive_with'] ?? [])) }}" data-has-demo="{{ $hasDemo ? '1' : '0' }}" @checked(in_array((string) $p['id'], $checked, true))
                         class="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#009EE0] focus:ring-[#009EE0] disabled:cursor-not-allowed">
                       <span class="min-w-0 flex-1">
-                        <span class="block text-sm font-bold text-[#111111] dark:text-[#F8FAFC] product-title">{{ $p['name'] }}</span>
-                        @if (! empty($p['description']))<span class="block text-xs text-[#64748B] dark:text-[#94A3B8] product-desc">{{ \Illuminate\Support\Str::limit($p['description'], 80) }}</span>@endif
+                        <span class="block text-sm font-bold text-[#111111] dark:text-[#F8FAFC] product-title">{{ ($p['title'] ?? [])[$currentLocale] ?? $p['name'] }}</span>
+                        @php $summary = (string) (($p['summary'] ?? [])[$currentLocale] ?? ''); @endphp
+                        @if ($summary !== '')<span class="block text-xs text-[#64748B] dark:text-[#94A3B8] product-desc">{{ \Illuminate\Support\Str::limit($summary, 80) }}</span>@endif
                         <span class="no-demo-badge hidden mt-1 text-[11px] font-medium text-amber-700 dark:text-amber-400">{{ __('site.portal_no_demo_available') }}</span>
                       </span>
                     </label>
